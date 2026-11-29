@@ -42,7 +42,7 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 
 .panel { min-width: 0; min-height: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; }
 .panel h2 { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; display: flex; align-items: baseline; gap: 10px; }
 .panel h2 .py { font-family: var(--f-hanzi); font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--accent); font-weight: 600; }
-.stage { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; position: relative; }
+.stage { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; position: relative; overflow: hidden; }
 .writer { position: relative; }
 .writer svg { display: block; touch-action: none; }
 .grid-bg { position: absolute; inset: 0; pointer-events: none; border: 2px solid var(--outline); border-radius: 8px; background:
@@ -60,6 +60,7 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 
 .sentence .zh { font-family: var(--f-hanzi); font-size: 1rem; }
 .sentence .zh b { color: var(--accent); font-weight: 700; }
 .sentence .en { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+.sentence .en b { color: var(--accent); font-weight: 700; }
 
 .sheet { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,0.4); display: grid; place-items: center; padding: 20px; }
 .sheet-inner { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; max-width: 640px; width: 100%; max-height: 80vh; overflow-y: auto; padding: 18px; }
@@ -168,9 +169,11 @@ function loadChar(char) {
 let idx = 0, showGuide = true;
 let done = new Set();
 try { done = new Set(JSON.parse(localStorage.getItem("bss_write_done") || "[]")); } catch {}
-try { idx = Math.min(CHARS.length - 1, Math.max(0, parseInt(localStorage.getItem("bss_write_idx") || "0", 10) || 0)); } catch {}
+// The character order is reshuffled every time the app loads; going through them shows each once before any repeat.
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const ORDER = shuffle([...Array(CHARS.length).keys()]);
+const cur = () => CHARS[ORDER[idx]];
 const saveDone = () => { try { localStorage.setItem("bss_write_done", JSON.stringify([...done])); } catch {} };
-const saveIdx = () => { try { localStorage.setItem("bss_write_idx", String(idx)); } catch {} };
 
 /* ---- sizing ---- */
 function sizeFor(el) {
@@ -185,8 +188,23 @@ function makeGrid(host) {
   host.appendChild(g);
 }
 
+// Render the example sentence's English, highlighting (red) the word(s) the character means.
+function renderEn(sen, hl) {
+  const el = $("senEn"); el.textContent = "";
+  if (!sen) return;
+  const set = new Set((hl || []).map(w => w.toLowerCase()));
+  el.append("“");
+  for (const tok of sen.split(/([A-Za-z]+)/)) {
+    if (!tok) continue;
+    if (/^[A-Za-z]+$/.test(tok) && set.has(tok.toLowerCase())) {
+      const b = document.createElement("b"); b.textContent = tok; el.append(b);
+    } else el.append(document.createTextNode(tok));
+  }
+  el.append("”");
+}
+
 function build() {
-  const item = CHARS[idx]; if (!item) return;
+  const item = cur(); if (!item) return;
   const ch = item.c;
   $("modelPy").textContent = item.py || "";
   $("count").textContent = (idx + 1) + " / " + CHARS.length;
@@ -195,14 +213,14 @@ function build() {
   if (item.s) {
     for (const c of item.s) { if (c === ch) { const b = document.createElement("b"); b.textContent = c; senZh.append(b); } else senZh.append(document.createTextNode(c)); }
   }
-  $("senEn").textContent = item.sen ? "“" + item.sen + "”" : "";
+  renderEn(item.sen, item.hl);
   $("prev").disabled = idx === 0;
   $("next").disabled = idx === CHARS.length - 1;
 
   const model = $("model"), quiz = $("quiz");
   model.innerHTML = ""; quiz.innerHTML = "";
   size = Math.min(sizeFor(model), sizeFor(quiz));
-  makeGrid(model); makeGrid(quiz);
+  makeGrid(model);   // grid shown only on the model; the writing panel stays plain white
   setFb("Trace the character with your finger.", "");
 
   const common = { width: size, height: size, padding: 6, charDataLoader: loadChar };
@@ -212,13 +230,12 @@ function build() {
   }));
   startQuiz();
   renderGridState();
-  saveIdx();
 }
 
 let mistakes = 0;
 function startQuiz() {
-  const quiz = $("quiz"); quiz.innerHTML = ""; makeGrid(quiz);
-  const ch = CHARS[idx].c;
+  const quiz = $("quiz"); quiz.innerHTML = "";   // writing panel stays plain white (no grid template)
+  const ch = cur().c;
   mistakes = 0;
   quizW = HanziWriter.create(quiz, ch, {
     width: size, height: size, padding: 6, charDataLoader: loadChar,
@@ -237,7 +254,7 @@ function startQuiz() {
       setFb("Not quite — follow the faint guide for that stroke.", "bad");
     },
     onComplete(info) {
-      done.add(CHARS[idx].c); saveDone(); renderGridState();
+      done.add(cur().c); saveDone(); renderGridState();
       setFb(mistakes === 0 ? "完成！ Perfect — no mistakes." : "完成！ Done — " + mistakes + " slip" + (mistakes === 1 ? "" : "s") + ". Try again or go Next.", "good");
     }
   });
@@ -259,7 +276,7 @@ $("guide").addEventListener("click", e => {
 function renderGridState() {
   document.querySelectorAll("#cgrid .cg").forEach((b, i) => {
     b.classList.toggle("done", done.has(CHARS[i].c));
-    b.setAttribute("aria-current", String(i === idx));
+    b.setAttribute("aria-current", String(i === ORDER[idx]));
   });
 }
 (function buildGrid() {
@@ -267,7 +284,7 @@ function renderGridState() {
   CHARS.forEach((item, i) => {
     const b = document.createElement("button"); b.className = "cg"; b.type = "button"; b.textContent = item.c;
     b.title = item.py || "";
-    b.addEventListener("click", () => { $("sheet").hidden = true; $("jump").setAttribute("aria-pressed", "false"); go(i); });
+    b.addEventListener("click", () => { $("sheet").hidden = true; $("jump").setAttribute("aria-pressed", "false"); go(ORDER.indexOf(i)); });
     g.appendChild(b);
   });
 })();
@@ -282,6 +299,7 @@ window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(buil
 $("startBtn").addEventListener("click", () => {
   $("gate").hidden = true; $("app").hidden = false;
   requestAnimationFrame(build);
+  setTimeout(build, 300);   // re-measure once the layout has settled, so the writers fit their panels
 });
 </script>
 </body>
