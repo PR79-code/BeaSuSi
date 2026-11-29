@@ -45,6 +45,8 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 
 .stage { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; position: relative; overflow: hidden; }
 .writer { position: relative; }
 .writer svg { display: block; touch-action: none; }
+#quiz svg { position: relative; z-index: 2; opacity: 0; }   /* checker: invisible but still catches the finger */
+.writer canvas.ink { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
 .grid-bg { position: absolute; inset: 0; pointer-events: none; border: 2px solid var(--outline); border-radius: 8px; background:
   linear-gradient(var(--grid) 0 0) center / 100% 1px no-repeat,
   linear-gradient(var(--grid) 0 0) center / 1px 100% no-repeat; }
@@ -236,29 +238,66 @@ function build() {
 }
 
 let mistakes = 0;
+/* ---- freehand ink ----
+   The stroke checker (HanziWriter) runs underneath but is invisible, so it never redraws or tidies the student's
+   strokes. What the student sees is this ink layer: every stroke exactly as the finger drew it. Strokes that match the
+   next stroke in the correct order stay in ink; a stroke that is out of order or in the wrong place turns red. */
+let ink = null;
+function inkColour() { return getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#1f1718"; }
+function redrawInk() {
+  if (!ink) return;
+  const { ctx, dpr, strokes } = ink;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ink.canvas.width, ink.canvas.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = Math.max(6, size / 22);
+  for (const st of strokes) {
+    ctx.strokeStyle = st.status === "bad" ? (getComputedStyle(document.documentElement).getPropertyValue("--bad").trim() || "#c62828") : inkColour();
+    const p = st.pts; if (!p.length) continue;
+    ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+    if (p.length === 1) ctx.lineTo(p[0][0] + 0.1, p[0][1]);
+    for (let k = 1; k < p.length; k++) ctx.lineTo(p[k][0], p[k][1]);
+    ctx.stroke();
+  }
+}
+function inkPoint(e) { const r = ink.canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function markLast(status) { if (ink && ink.strokes.length) { ink.strokes[ink.strokes.length - 1].status = status; redrawInk(); } }
+(function wireInk() {
+  const q = $("quiz");
+  q.addEventListener("pointerdown", e => { if (!ink || (e.button !== undefined && e.button > 0)) return; ink.cur = { pts: [inkPoint(e)], status: "" }; ink.strokes.push(ink.cur); redrawInk(); });
+  q.addEventListener("pointermove", e => { if (!ink || !ink.cur) return; ink.cur.pts.push(inkPoint(e)); redrawInk(); });
+  const end = () => { if (ink) ink.cur = null; };
+  window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+})();
+
 function startQuiz() {
-  const quiz = $("quiz"); quiz.innerHTML = "";   // writing panel stays plain white (no grid template)
+  const quiz = $("quiz"); quiz.innerHTML = "";   // plain white writing space: no grid, no outline
   const ch = cur().c;
   mistakes = 0;
+  const canvas = document.createElement("canvas"); canvas.className = "ink";
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(size * dpr); canvas.height = Math.round(size * dpr);
+  canvas.style.width = size + "px"; canvas.style.height = size + "px";
+  quiz.appendChild(canvas);
+  ink = { canvas, ctx: canvas.getContext("2d"), dpr, strokes: [], cur: null };
   quizW = HanziWriter.create(quiz, ch, {
     width: size, height: size, padding: 6, charDataLoader: loadChar,
-    showCharacter: false, showOutline: false, outlineColor: outline(),   // freehand: no outline
-    strokeColor: accent(), drawingColor: accent(), drawingWidth: Math.max(18, Math.round(size / 11)),
-    showHintAfterMisses: false, highlightOnComplete: true   // freehand: no stroke hints
+    showCharacter: false, showOutline: false,
+    showHintAfterMisses: false, highlightOnComplete: false   // freehand: no outline, no hints, no tidy-up
   });
   quizW.quiz({
     leniency: 1.1,
     onCorrectStroke(info) {
+      markLast("ok");
       const left = info.strokesRemaining;
       if (left > 0) setFb("Good — " + left + " stroke" + (left === 1 ? "" : "s") + " to go.", "good");
     },
     onMistake(info) {
-      mistakes++;
-      setFb("Not quite — check the model and try that stroke again.", "bad");
+      mistakes++; markLast("bad");
+      setFb("Not quite — the red stroke isn't the next one in the stroke order. Check the model and try again.", "bad");
     },
     onComplete(info) {
       done.add(cur().c); saveDone(); renderGridState();
-      setFb(mistakes === 0 ? "完成！ Perfect — no mistakes." : "完成！ Done — " + mistakes + " slip" + (mistakes === 1 ? "" : "s") + ". Try again or go Next.", "good");
+      setFb(mistakes === 0 ? "完成！ Perfect — every stroke in the right order." : "完成！ Done — " + mistakes + " stroke" + (mistakes === 1 ? "" : "s") + " out of order. Clear & try again, or go Next.", "good");
     }
   });
 }
@@ -291,7 +330,11 @@ $("sheet").addEventListener("click", e => { if (e.target === $("sheet")) { $("sh
 
 /* ---- resize: rebuild writers at the new size (debounced) ---- */
 let rz = 0;
-window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(build, 250); });
+let lastW = window.innerWidth;   // rebuild only when the width changes (rotation), never when Chrome's address bar slides,
+window.addEventListener("resize", () => {   // which would otherwise wipe the student's half-written character
+  if (Math.abs(window.innerWidth - lastW) < 2) return;
+  lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(build, 250);
+});
 
 /* ---- start ---- */
 $("startBtn").addEventListener("click", () => {
