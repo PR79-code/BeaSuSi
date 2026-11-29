@@ -23,7 +23,7 @@
 html, body { height: 100%; margin: 0; }
 body { overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 17px; line-height: 1.4; }
 [hidden] { display: none !important; }
-.app { max-width: 1200px; margin: 0 auto; height: 100%; display: flex; flex-direction: column;
+.app { max-width: 1500px; margin: 0 auto; height: 100%; display: flex; flex-direction: column;
   padding: env(safe-area-inset-top, 0px) max(14px, env(safe-area-inset-right, 0px)) 0 max(14px, env(safe-area-inset-left, 0px)); }
 header { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-block: 12px 10px; border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -38,32 +38,43 @@ h1 { margin: 0; font-size: 1.3rem; line-height: 1.1; }
 .count { font-size: 0.9rem; color: var(--muted); min-width: 68px; text-align: center; }
 button:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 16px; padding-block: 14px; }
+main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(210px, 0.8fr) 2.2fr; grid-template-rows: minmax(0, 1fr); gap: 14px; padding-block: 12px; }
 .panel { min-width: 0; min-height: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; }
 .panel h2 { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; display: flex; align-items: baseline; gap: 10px; }
 .panel h2 .py { font-family: var(--f-hanzi); font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--accent); font-weight: 600; }
 .stage { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; position: relative; overflow: hidden; }
 .writer { position: relative; }
-.writer svg { display: block; touch-action: none; }
-#quiz svg { position: relative; z-index: 2; opacity: 0; }   /* checker: invisible but still catches the finger */
-.writer canvas.ink { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
-.grid-bg { position: absolute; inset: 0; pointer-events: none; border: 2px solid var(--outline); border-radius: 8px; background:
-  linear-gradient(var(--grid) 0 0) center / 100% 1px no-repeat,
-  linear-gradient(var(--grid) 0 0) center / 1px 100% no-repeat; }
-.grid-bg::before, .grid-bg::after { content: ""; position: absolute; inset: 0; }
-.grid-bg::before { background: linear-gradient(135deg, transparent calc(50% - 0.5px), var(--grid) 50%, transparent calc(50% + 0.5px)); }
-.grid-bg::after { background: linear-gradient(45deg, transparent calc(50% - 0.5px), var(--grid) 50%, transparent calc(50% + 0.5px)); }
+.writer svg { display: block; }
+.panel.model { justify-content: center; }
+#pad { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
 .panelbar { flex: none; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding-top: 10px; }
 .fb { flex: none; text-align: center; min-height: 1.5em; font-size: 0.95rem; color: var(--muted); padding-top: 6px; }
 .fb.good { color: var(--good); font-weight: 600; }
 .fb.bad { color: var(--bad); }
 
-.sentence { flex: none; border-top: 1px solid var(--line); padding-block: 10px calc(12px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+.sentence { flex: none; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; text-align: center; }
 .sentence .zh { font-family: var(--f-hanzi); font-size: 1rem; }
 .sentence .zh b { color: var(--accent); font-weight: 700; }
 .sentence .en { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
 .sentence .en b { color: var(--accent); font-weight: 700; }
-
+.app { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.panel.model .stage { flex: 1 1 auto; height: auto; }
+.panel.writing { padding: 8px; }
+.padhint { position: absolute; top: 8px; left: 10px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+  font-weight: 700; color: var(--muted); pointer-events: none; }
+.padbar { flex: none; display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); }
+.padbar .fb { flex: 1 1 260px; text-align: left; padding-top: 0; }
+.padbar .btns { display: flex; gap: 8px; margin-left: auto; }
+@media (max-height: 640px) {
+  header { padding-block: 6px; }
+  header .seal { width: 34px; height: 34px; font-size: 20px; }
+  h1 { font-size: 1.05rem; }
+  .sub { display: none; }
+  main { padding-block: 8px; gap: 10px; }
+  .panel { padding: 8px 10px; }
+  .btn, .chip { padding: 6px 10px; }
+}
 .sheet { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,0.4); display: grid; place-items: center; padding: 20px; }
 .sheet-inner { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; max-width: 640px; width: 100%; max-height: 80vh; overflow-y: auto; padding: 18px; }
 .sheet h3 { margin: 0 0 10px; font-size: 1rem; }
@@ -74,12 +85,14 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 
 .cg[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); }
 
 @media (max-width: 720px), (orientation: portrait) {
-  /* stacked: give each character a fixed, decent space and let the page scroll if the screen is short */
-  body { overflow: auto; }
-  .app { height: auto; min-height: 100%; }
-  main { flex: none; grid-template-columns: 1fr; grid-template-rows: auto auto; gap: 10px; }
-  .stage { flex: none; height: min(72vw, 420px); }
+  main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
   .panel { padding: 8px 10px; }
+  .panel.model { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr;
+    grid-template-areas: "stage title" "stage btn" "stage sen"; column-gap: 14px; align-items: start; }
+  .panel.model h2 { grid-area: title; }
+  .panel.model .stage { grid-area: stage; width: clamp(110px, 17vh, 180px); height: clamp(110px, 17vh, 180px); }
+  .panel.model .panelbar { grid-area: btn; justify-content: flex-start; padding-top: 6px; }
+  .panel.model .sentence { grid-area: sen; text-align: left; border-top: 0; margin-top: 4px; padding-top: 0; }
   h1 { font-size: 1.1rem; }
 }
 .gate { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: grid; place-items: center; text-align: center; padding: 24px; }
@@ -95,7 +108,7 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 
   <div>
     <div class="seal" aria-hidden="true">寫</div>
     <h1>Bea Su Si · Writing</h1>
-    <p>Practise writing Chinese characters. Watch the stroke order on the left, then copy the character with your finger on the right.</p>
+    <p>Practise writing Chinese characters. Look at the character, write it freehand with your finger, then tap Check for a stroke-order score.</p>
     <button class="start" id="startBtn" type="button">開始 · Start writing</button>
   </div>
 </div>
@@ -118,28 +131,34 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 
   </header>
 
   <main>
-    <section class="panel">
+    <section class="panel model">
       <h2>Model <span class="py" id="modelPy"></span></h2>
       <div class="stage"><div class="writer" id="model"></div></div>
       <div class="panelbar">
-        <button class="btn" id="animate">▶ Show stroke order</button>
+        <button class="btn" id="animate">&#9654; Stroke order</button>
+      </div>
+      <div class="sentence">
+        <div class="zh" id="senZh"></div>
+        <div class="en" id="senEn"></div>
       </div>
     </section>
 
-    <section class="panel">
-      <h2>Your turn — copy it here</h2>
-      <div class="stage"><div class="writer" id="quiz"></div></div>
-      <div class="fb" id="fb">Write the character freehand with your finger.</div>
-      <div class="panelbar">
-        <button class="btn" id="clear">Clear &amp; try again</button>
+    <section class="panel writing">
+      <div class="stage" id="padStage">
+        <canvas id="pad" aria-label="Writing space"></canvas>
+        <div class="padhint" id="padHint">Your turn &mdash; write it here</div>
+      </div>
+      <div class="padbar">
+        <div class="fb" id="fb">Write the character with your finger, then tap Check.</div>
+        <div class="btns">
+          <button class="btn" id="undo">&#8630; Undo</button>
+          <button class="btn" id="clear">Clear</button>
+          <button class="btn primary" id="check">&#10003; Check</button>
+        </div>
       </div>
     </section>
   </main>
-
-  <div class="sentence">
-    <div class="zh" id="senZh"></div>
-    <div class="en" id="senEn"></div>
-  </div>
+</div>
 </div>
 
 <div class="sheet" id="sheet" hidden>
@@ -181,16 +200,10 @@ const cur = () => CHARS[ORDER[idx]];
 const saveDone = () => { try { localStorage.setItem("bss_write_done", JSON.stringify([...done])); } catch {} };
 
 /* ---- sizing ---- */
-function sizeFor(el) {
-  const s = el.closest(".stage");
-  const w = s ? s.clientWidth : 300, h = s ? s.clientHeight : 300;
-  return Math.max(110, Math.floor(Math.min(w - 8, h - 8, 460)));
-}
-
-let modelW = null, quizW = null, size = 300;
-function makeGrid(host) {
-  const g = document.createElement("div"); g.className = "grid-bg"; g.style.width = size + "px"; g.style.height = size + "px";
-  host.appendChild(g);
+let modelW = null;
+function modelSize() {
+  const st = $("model").closest(".stage");
+  return Math.max(80, Math.floor(Math.min(st.clientWidth - 4, st.clientHeight - 4, 260)));
 }
 
 // Render the example sentence's English, highlighting (red) the word(s) the character means.
@@ -213,7 +226,6 @@ function build() {
   const ch = item.c;
   $("modelPy").textContent = item.py || "";
   $("count").textContent = (idx + 1) + " / " + CHARS.length;
-  // sentence with the character emphasised
   const senZh = $("senZh"); senZh.textContent = "";
   if (item.s) {
     for (const c of item.s) { if (c === ch) { const b = document.createElement("b"); b.textContent = c; senZh.append(b); } else senZh.append(document.createTextNode(c)); }
@@ -222,84 +234,122 @@ function build() {
   $("prev").disabled = idx === 0;
   $("next").disabled = idx === CHARS.length - 1;
 
-  const model = $("model"), quiz = $("quiz");
-  model.innerHTML = ""; quiz.innerHTML = "";
-  size = Math.min(sizeFor(model), sizeFor(quiz));
-  // no grid template on either panel — both are plain white
-  setFb("Write the character freehand with your finger.", "");
-
-  const common = { width: size, height: size, padding: 6, charDataLoader: loadChar };
-  modelW = HanziWriter.create(model, ch, Object.assign({}, common, {
+  const model = $("model"); model.innerHTML = "";
+  const ms = modelSize();
+  modelW = HanziWriter.create(model, ch, {
+    width: ms, height: ms, padding: 4, charDataLoader: loadChar,
     showCharacter: true, showOutline: true, strokeColor: accent(), outlineColor: outline(),
     strokeAnimationSpeed: 1, delayBetweenStrokes: 120
-  }));
-  startQuiz();
+  });
+  setupPad();
   renderGridState();
 }
 
-let mistakes = 0;
-/* ---- freehand ink ----
-   The stroke checker (HanziWriter) runs underneath but is invisible, so it never redraws or tidies the student's
-   strokes. What the student sees is this ink layer: every stroke exactly as the finger drew it. Strokes that match the
-   next stroke in the correct order stay in ink; a stroke that is out of order or in the wrong place turns red. */
-let ink = null;
+/* ---- free writing pad ----
+   The student writes the whole character however they like. Every stroke stays exactly as the finger drew it:
+   nothing is checked, corrected or tidied while writing. "Check" then scores the stroke order. */
+let pad = null;
 function inkColour() { return getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#1f1718"; }
-function redrawInk() {
-  if (!ink) return;
-  const { ctx, dpr, strokes } = ink;
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ink.canvas.width, ink.canvas.height);
+function setupPad() {
+  const canvas = $("pad"), st = $("padStage");
+  const dpr = window.devicePixelRatio || 1, w = st.clientWidth, h = st.clientHeight;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  pad = { canvas, ctx: canvas.getContext("2d"), dpr, w, h, strokes: [], cur: null, checked: false };
+  redrawPad();
+  setFb("Write the character with your finger, then tap Check.", "");
+}
+function redrawPad() {
+  if (!pad) return;
+  const { ctx, dpr } = pad;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, pad.canvas.width, pad.canvas.height);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = Math.max(6, size / 22);
-  for (const st of strokes) {
-    ctx.strokeStyle = st.status === "bad" ? (getComputedStyle(document.documentElement).getPropertyValue("--bad").trim() || "#c62828") : inkColour();
-    const p = st.pts; if (!p.length) continue;
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = Math.max(7, Math.min(pad.w, pad.h) / 30);
+  ctx.strokeStyle = inkColour();
+  $("padHint").hidden = pad.strokes.length > 0;
+  for (const p of pad.strokes) {
+    if (!p.length) continue;
     ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
     if (p.length === 1) ctx.lineTo(p[0][0] + 0.1, p[0][1]);
     for (let k = 1; k < p.length; k++) ctx.lineTo(p[k][0], p[k][1]);
     ctx.stroke();
   }
 }
-function inkPoint(e) { const r = ink.canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-function markLast(status) { if (ink && ink.strokes.length) { ink.strokes[ink.strokes.length - 1].status = status; redrawInk(); } }
-(function wireInk() {
-  const q = $("quiz");
-  q.addEventListener("pointerdown", e => { if (!ink || (e.button !== undefined && e.button > 0)) return; ink.cur = { pts: [inkPoint(e)], status: "" }; ink.strokes.push(ink.cur); redrawInk(); });
-  q.addEventListener("pointermove", e => { if (!ink || !ink.cur) return; ink.cur.pts.push(inkPoint(e)); redrawInk(); });
-  const end = () => { if (ink) ink.cur = null; };
-  window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+function padPoint(e) { const r = pad.canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+(function wirePad() {
+  const c = $("pad");
+  c.addEventListener("pointerdown", e => {
+    if (!pad || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+    e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch {}
+    pad.cur = [padPoint(e)]; pad.strokes.push(pad.cur); redrawPad();
+    if (pad.checked) { pad.checked = false; setFb("Tap Check again when you've finished.", ""); }
+  });
+  c.addEventListener("pointermove", e => { if (!pad || !pad.cur || !e.isPrimary) return; pad.cur.push(padPoint(e)); redrawPad(); });
+  const end = e => { if (pad && e.isPrimary) pad.cur = null; };
+  c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
 })();
 
-function startQuiz() {
-  const quiz = $("quiz"); quiz.innerHTML = "";   // plain white writing space: no grid, no outline
-  const ch = cur().c;
-  mistakes = 0;
-  const canvas = document.createElement("canvas"); canvas.className = "ink";
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.round(size * dpr); canvas.height = Math.round(size * dpr);
-  canvas.style.width = size + "px"; canvas.style.height = size + "px";
-  quiz.appendChild(canvas);
-  ink = { canvas, ctx: canvas.getContext("2d"), dpr, strokes: [], cur: null };
-  quizW = HanziWriter.create(quiz, ch, {
-    width: size, height: size, padding: 6, charDataLoader: loadChar,
-    showCharacter: false, showOutline: false,
-    showHintAfterMisses: false, highlightOnComplete: false   // freehand: no outline, no hints, no tidy-up
-  });
-  quizW.quiz({
-    leniency: 1.1,
-    onCorrectStroke(info) {
-      markLast("ok");
-      const left = info.strokesRemaining;
-      if (left > 0) setFb("Good — " + left + " stroke" + (left === 1 ? "" : "s") + " to go.", "good");
-    },
-    onMistake(info) {
-      mistakes++; markLast("bad");
-      setFb("Not quite — the red stroke isn't the next one in the stroke order. Check the model and try again.", "bad");
-    },
-    onComplete(info) {
-      done.add(cur().c); saveDone(); renderGridState();
-      setFb(mistakes === 0 ? "完成！ Perfect — every stroke in the right order." : "完成！ Done — " + mistakes + " stroke" + (mistakes === 1 ? "" : "s") + " out of order. Clear & try again, or go Next.", "good");
-    }
-  });
+/* ---- stroke-order scoring ----
+   Each stroke the student drew is matched to the most similar stroke of the real character (shape, direction and
+   position, after scaling both to the same size, so it doesn't matter where or how big they wrote). The score is how
+   many of the character's strokes were written in the correct relative order (the longest run in order), out of the
+   character's total number of strokes. */
+function resample(pts, n) {
+  if (pts.length === 1) return Array(n).fill(pts[0]);
+  const d = [0]; for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const L = d[d.length - 1] || 1, out = []; let j = 0;
+  for (let k = 0; k < n; k++) {
+    const t = L * k / (n - 1);
+    while (j < d.length - 2 && d[j + 1] < t) j++;
+    const seg = (d[j + 1] - d[j]) || 1, f = Math.min(1, Math.max(0, (t - d[j]) / seg));
+    out.push([pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f]);
+  }
+  return out;
+}
+function normalise(strokes) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const s of strokes) for (const [x, y] of s) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const sc = Math.max(x1 - x0, y1 - y0) || 1, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  return strokes.map(s => resample(s, 24).map(([x, y]) => [(x - cx) / sc, (y - cy) / sc]));
+}
+function strokeDist(a, b) {
+  let f = 0, r = 0; const n = a.length;
+  for (let i = 0; i < n; i++) { f += Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1]); r += Math.hypot(a[i][0] - b[n - 1 - i][0], a[i][1] - b[n - 1 - i][1]); }
+  return Math.min(f / n, r / n + 0.06);   // a stroke drawn backwards still counts, with a small penalty
+}
+function lisLength(seq) {
+  const tails = [];
+  for (const v of seq) { let lo = 0, hi = tails.length; while (lo < hi) { const m = (lo + hi) >> 1; if (tails[m] < v) lo = m + 1; else hi = m; } tails[lo] = v; }
+  return tails.length;
+}
+function scoreStrokeOrder(studentStrokes, medians) {
+  const ref = normalise(medians.map(m => m.map(([x, y]) => [x, 900 - y])));
+  const stu = normalise(studentStrokes);
+  const pairs = [];
+  stu.forEach((s, i) => ref.forEach((r, j) => pairs.push([strokeDist(s, r), i, j])));
+  pairs.sort((a, b) => a[0] - b[0]);
+  const usedS = new Set(), usedR = new Set(), match = {};
+  for (const [d, i, j] of pairs) { if (d > 0.28 || usedS.has(i) || usedR.has(j)) continue; usedS.add(i); usedR.add(j); match[i] = j; }
+  const seq = []; for (let i = 0; i < stu.length; i++) if (i in match) seq.push(match[i]);
+  const inOrder = lisLength(seq);
+  return { refN: ref.length, stuN: stu.length, matched: seq.length, inOrder, pct: Math.round(100 * inOrder / ref.length) };
+}
+window.__scoreStrokeOrder = scoreStrokeOrder;   // exposed for testing only
+function check() {
+  if (!pad) return;
+  const strokes = pad.strokes.filter(s => s.length);
+  if (!strokes.length) { setFb("Write the character first, then tap Check.", ""); return; }
+  const medians = (window.STROKES["u" + cur().c.codePointAt(0).toString(16)] || {}).medians || [];
+  const r = scoreStrokeOrder(strokes, medians);
+  const notes = [];
+  if (r.matched < r.refN) notes.push((r.refN - r.matched) + " stroke" + (r.refN - r.matched === 1 ? " seems" : "s seem") + " to be missing");
+  if (r.stuN > r.matched) notes.push((r.stuN - r.matched) + " stroke" + (r.stuN - r.matched === 1 ? "" : "s") + " didn't match the character");
+  let msg = "Stroke order: " + r.pct + "% — " + r.inOrder + " of " + r.refN + " strokes in the right order.";
+  if (notes.length) msg += " (" + notes.join("; ") + ".)";
+  if (r.pct === 100) msg = "完成！ " + msg + " Perfect!";
+  else if (r.pct < 70) msg += " Tap ▶ Stroke order to watch it, then Clear and try again.";
+  setFb(msg, r.pct >= 70 ? "good" : "bad");
+  pad.checked = true;
+  done.add(cur().c); saveDone(); renderGridState();
 }
 function setFb(t, cls) { const f = $("fb"); f.textContent = t; f.className = "fb" + (cls ? " " + cls : ""); }
 
@@ -308,7 +358,9 @@ function go(n) { idx = Math.min(CHARS.length - 1, Math.max(0, n)); build(); }
 $("prev").addEventListener("click", () => go(idx - 1));
 $("next").addEventListener("click", () => go(idx + 1));
 $("animate").addEventListener("click", () => { if (modelW) modelW.animateCharacter(); });
-$("clear").addEventListener("click", startQuiz);
+$("clear").addEventListener("click", () => { if (pad) { pad.strokes = []; pad.cur = null; pad.checked = false; redrawPad(); setFb("Write the character with your finger, then tap Check.", ""); } });
+$("undo").addEventListener("click", () => { if (pad && pad.strokes.length) { pad.strokes.pop(); pad.checked = false; redrawPad(); setFb(pad.strokes.length ? "Last stroke removed." : "Write the character with your finger, then tap Check.", ""); } });
+$("check").addEventListener("click", check);
 /* ---- jump grid ---- */
 function renderGridState() {
   document.querySelectorAll("#cgrid .cg").forEach((b, i) => {
