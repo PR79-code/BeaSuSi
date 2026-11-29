@@ -38,7 +38,7 @@ h1 { margin: 0; font-size: 1.3rem; line-height: 1.1; }
 .count { font-size: 0.9rem; color: var(--muted); min-width: 68px; text-align: center; }
 button:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-block: 14px; }
+main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 16px; padding-block: 14px; }
 .panel { min-width: 0; min-height: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; }
 .panel h2 { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; display: flex; align-items: baseline; gap: 10px; }
 .panel h2 .py { font-family: var(--f-hanzi); font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--accent); font-weight: 600; }
@@ -72,7 +72,11 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 
 .cg[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); }
 
 @media (max-width: 720px), (orientation: portrait) {
-  main { grid-template-columns: 1fr; gap: 10px; }
+  /* stacked: give each character a fixed, decent space and let the page scroll if the screen is short */
+  body { overflow: auto; }
+  .app { height: auto; min-height: 100%; }
+  main { flex: none; grid-template-columns: 1fr; grid-template-rows: auto auto; gap: 10px; }
+  .stage { flex: none; height: min(72vw, 420px); }
   .panel { padding: 8px 10px; }
   h1 { font-size: 1.1rem; }
 }
@@ -123,10 +127,9 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 
     <section class="panel">
       <h2>Your turn — copy it here</h2>
       <div class="stage"><div class="writer" id="quiz"></div></div>
-      <div class="fb" id="fb">Trace the character with your finger.</div>
+      <div class="fb" id="fb">Write the character freehand with your finger.</div>
       <div class="panelbar">
         <button class="btn" id="clear">Clear &amp; try again</button>
-        <button class="chip" id="guide" aria-pressed="true">Guide</button>
       </div>
     </section>
   </main>
@@ -166,7 +169,7 @@ function loadChar(char) {
 }
 
 /* ---- progress ---- */
-let idx = 0, showGuide = true;
+let idx = 0;
 let done = new Set();
 try { done = new Set(JSON.parse(localStorage.getItem("bss_write_done") || "[]")); } catch {}
 // The character order is reshuffled every time the app loads; going through them shows each once before any repeat.
@@ -179,7 +182,7 @@ const saveDone = () => { try { localStorage.setItem("bss_write_done", JSON.strin
 function sizeFor(el) {
   const s = el.closest(".stage");
   const w = s ? s.clientWidth : 300, h = s ? s.clientHeight : 300;
-  return Math.max(180, Math.floor(Math.min(w - 8, h - 8, 460)));
+  return Math.max(110, Math.floor(Math.min(w - 8, h - 8, 460)));
 }
 
 let modelW = null, quizW = null, size = 300;
@@ -220,8 +223,8 @@ function build() {
   const model = $("model"), quiz = $("quiz");
   model.innerHTML = ""; quiz.innerHTML = "";
   size = Math.min(sizeFor(model), sizeFor(quiz));
-  makeGrid(model);   // grid shown only on the model; the writing panel stays plain white
-  setFb("Trace the character with your finger.", "");
+  // no grid template on either panel — both are plain white
+  setFb("Write the character freehand with your finger.", "");
 
   const common = { width: size, height: size, padding: 6, charDataLoader: loadChar };
   modelW = HanziWriter.create(model, ch, Object.assign({}, common, {
@@ -239,9 +242,9 @@ function startQuiz() {
   mistakes = 0;
   quizW = HanziWriter.create(quiz, ch, {
     width: size, height: size, padding: 6, charDataLoader: loadChar,
-    showCharacter: false, showOutline: showGuide, outlineColor: outline(),
+    showCharacter: false, showOutline: false, outlineColor: outline(),   // freehand: no outline
     strokeColor: accent(), drawingColor: accent(), drawingWidth: Math.max(18, Math.round(size / 11)),
-    showHintAfterMisses: 2, highlightOnComplete: true
+    showHintAfterMisses: false, highlightOnComplete: true   // freehand: no stroke hints
   });
   quizW.quiz({
     leniency: 1.1,
@@ -251,7 +254,7 @@ function startQuiz() {
     },
     onMistake(info) {
       mistakes++;
-      setFb("Not quite — follow the faint guide for that stroke.", "bad");
+      setFb("Not quite — check the model and try that stroke again.", "bad");
     },
     onComplete(info) {
       done.add(cur().c); saveDone(); renderGridState();
@@ -267,11 +270,6 @@ $("prev").addEventListener("click", () => go(idx - 1));
 $("next").addEventListener("click", () => go(idx + 1));
 $("animate").addEventListener("click", () => { if (modelW) modelW.animateCharacter(); });
 $("clear").addEventListener("click", startQuiz);
-$("guide").addEventListener("click", e => {
-  showGuide = !showGuide; e.currentTarget.setAttribute("aria-pressed", String(showGuide));
-  if (quizW) { showGuide ? quizW.showOutline() : quizW.hideOutline(); }
-});
-
 /* ---- jump grid ---- */
 function renderGridState() {
   document.querySelectorAll("#cgrid .cg").forEach((b, i) => {
