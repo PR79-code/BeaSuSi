@@ -6,166 +6,110 @@
 <title>Bea Su Si · Writing</title>
 <style>
 :root {
-  --bg: #f8f5f5; --surface: #ffffff; --ink: #1f1718; --muted: #6e6264; --line: #e7dddd;
+  --bg: #f4f0f0; --surface: #ffffff; --ink: #1f1718; --muted: #6e6264; --line: #e2d8d8;
   --accent: #b71c1c; --accent-ink: #ffffff; --accent-soft: #f6e3e3;
-  --good: #2e7d32; --good-soft: #e3f1e4; --bad: #c62828;
-  --grid: #efe6e6; --outline: #d8cccc;
+  --good: #2e7d32; --bad: #c62828; --outline: #d8cccc;
   --f-hanzi: "Noto Serif CJK TC", "Noto Serif TC", "Source Han Serif TC", serif;
   --f-ui: system-ui, "Roboto", "Segoe UI", sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #161112; --surface: #211a1b; --ink: #f4ecec; --muted: #b2a4a6; --line: #3a2e30;
-    --accent: #e0464b; --accent-soft: #3a1f21; --good: #74d08a; --good-soft: #223226; --bad: #ff6f6f;
-    --grid: #2b2224; --outline: #4a3c3e; color-scheme: dark; }
+    --accent: #e0464b; --accent-soft: #3a1f21; --good: #74d08a; --bad: #ff6f6f; --outline: #4a3c3e; color-scheme: dark; }
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body { overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 17px; line-height: 1.4; }
+body { overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 16px; line-height: 1.35; }
 [hidden] { display: none !important; }
-.app { max-width: 1500px; margin: 0 auto; height: 100%; display: flex; flex-direction: column;
-  padding: env(safe-area-inset-top, 0px) max(14px, env(safe-area-inset-right, 0px)) 0 max(14px, env(safe-area-inset-left, 0px)); }
-header { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-block: 12px 10px; border-bottom: 1px solid var(--line); }
-.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.seal { flex: none; width: 44px; height: 44px; border-radius: 6px; background: var(--accent); color: var(--accent-ink);
-  display: grid; place-items: center; font-family: var(--f-hanzi); font-weight: 700; font-size: 26px; line-height: 1; transform: rotate(-3deg); }
-h1 { margin: 0; font-size: 1.3rem; line-height: 1.1; }
-.sub { margin: 1px 0 0; color: var(--muted); font-size: 0.82rem; }
-.nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.btn, .chip { font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
-.btn:disabled { opacity: 0.45; cursor: default; }
-.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
-.count { font-size: 0.9rem; color: var(--muted); min-width: 68px; text-align: center; }
-button:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(210px, 0.8fr) 2.2fr; grid-template-rows: minmax(0, 1fr); gap: 14px; padding-block: 12px; }
-.panel { min-width: 0; min-height: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; }
-.panel h2 { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; display: flex; align-items: baseline; gap: 10px; }
-.panel h2 .py { font-family: var(--f-hanzi); font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--accent); font-weight: 600; }
-.stage { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; position: relative; overflow: hidden; }
-.writer { position: relative; }
+/* Whole screen: a small reference column/strip and a big writing space. */
+.app { height: 100%; display: grid; grid-template-columns: minmax(120px, 0.55fr) 2.45fr; grid-template-rows: minmax(0, 1fr); gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+
+/* Reference: the model character, pinyin, stroke-order button and example sentence. */
+.ref { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.ref .stage { flex: 0 1 auto; width: 100%; height: min(100%, 240px); min-height: 0; display: grid; place-items: center; overflow: hidden; }
 .writer svg { display: block; }
-.panel.model { justify-content: center; }
+.refinfo { min-width: 0; text-align: center; }
+.pyrow { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.py { font-family: var(--f-hanzi); font-size: 1.15rem; color: var(--accent); font-weight: 600; }
+.sentence { margin-top: 4px; }
+.sentence .zh { font-family: var(--f-hanzi); font-size: 0.95rem; }
+.sentence .zh b, .sentence .en b { color: var(--accent); font-weight: 700; }
+.sentence .en { color: var(--muted); font-size: 0.8rem; }
+
+/* Writing space + one toolbar row. */
+.writing { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.writing .stage { flex: 1 1 auto; min-height: 0; position: relative; }
 #pad { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
-.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
-.panelbar { flex: none; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding-top: 10px; }
-.fb { flex: none; text-align: center; min-height: 1.5em; font-size: 0.95rem; color: var(--muted); padding-top: 6px; }
+.fb { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 16px); width: max-content;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 5px 10px; font-size: 0.9rem; text-align: center;
+  pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
 .fb.good { color: var(--good); font-weight: 600; }
 .fb.bad { color: var(--bad); }
+.toolbar { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px; border-top: 1px solid var(--line); }
+.toolbar .spacer { flex: 1; }
+.icon { flex: none; min-width: 44px; height: 40px; padding: 0 10px; font: inherit; font-size: 1.25rem; line-height: 1; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.icon:disabled { opacity: 0.35; cursor: default; }
+.icon.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.icon.small { min-width: 34px; height: 30px; font-size: 0.9rem; padding: 0 8px; }
 
-.sentence { flex: none; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; text-align: center; }
-.sentence .zh { font-family: var(--f-hanzi); font-size: 1rem; }
-.sentence .zh b { color: var(--accent); font-weight: 700; }
-.sentence .en { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
-.sentence .en b { color: var(--accent); font-weight: 700; }
-.app { padding-bottom: env(safe-area-inset-bottom, 0px); }
-.panel.model .stage { flex: 1 1 auto; height: auto; }
-.panel.writing { padding: 8px; }
-.padhint { position: absolute; top: 8px; left: 10px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
-  font-weight: 700; color: var(--muted); pointer-events: none; }
-.padbar { flex: none; display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); }
-.padbar .fb { flex: 1 1 260px; text-align: left; padding-top: 0; }
-.padbar .btns { display: flex; gap: 8px; margin-left: auto; }
-@media (max-height: 640px) {
-  header { padding-block: 6px; }
-  header .seal { width: 34px; height: 34px; font-size: 20px; }
-  h1 { font-size: 1.05rem; }
-  .sub { display: none; }
-  main { padding-block: 8px; gap: 10px; }
-  .panel { padding: 8px 10px; }
-  .btn, .chip { padding: 6px 10px; }
+/* Portrait (phones and tablets): reference strip across the top, writing space below. */
+@media (max-width: 720px), (orientation: portrait) {
+  .app { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .ref { flex-direction: row; justify-content: flex-start; gap: 10px; }
+  .ref .stage { flex: none; width: clamp(72px, 13vh, 140px); height: clamp(72px, 13vh, 140px); }
+  .refinfo { flex: 1; text-align: left; }
+  .pyrow { justify-content: flex-start; }
 }
-.sheet { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,0.4); display: grid; place-items: center; padding: 20px; }
-.sheet-inner { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; max-width: 640px; width: 100%; max-height: 80vh; overflow-y: auto; padding: 18px; }
-.sheet h3 { margin: 0 0 10px; font-size: 1rem; }
-.cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
-.cg { aspect-ratio: 1; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-family: var(--f-hanzi); font-size: 1.5rem; cursor: pointer; position: relative; }
+
+/* Character list. */
+.sheet { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,0.4); display: grid; place-items: center; padding: 16px; }
+.sheet-inner { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; max-width: 640px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 14px; }
+.cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
+.cg { aspect-ratio: 1; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-family: var(--f-hanzi); font-size: 1.4rem; color: var(--ink); cursor: pointer; position: relative; }
 .cg.done { border-color: var(--good); }
 .cg.done::after { content: "✓"; position: absolute; top: 2px; right: 4px; font-family: var(--f-ui); font-size: 0.6rem; color: var(--good); }
 .cg[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); }
-
-@media (max-width: 720px), (orientation: portrait) {
-  main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
-  .panel { padding: 8px 10px; }
-  .panel.model { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr;
-    grid-template-areas: "stage title" "stage btn" "stage sen"; column-gap: 14px; align-items: start; }
-  .panel.model h2 { grid-area: title; }
-  .panel.model .stage { grid-area: stage; width: clamp(110px, 17vh, 180px); height: clamp(110px, 17vh, 180px); }
-  .panel.model .panelbar { grid-area: btn; justify-content: flex-start; padding-top: 6px; }
-  .panel.model .sentence { grid-area: sen; text-align: left; border-top: 0; margin-top: 4px; padding-top: 0; }
-  h1 { font-size: 1.1rem; }
-}
-.gate { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: grid; place-items: center; text-align: center; padding: 24px; }
-.gate .seal { width: 80px; height: 80px; font-size: 46px; border-radius: 10px; margin: 0 auto 18px; }
-.gate h1 { font-size: 1.8rem; }
-.gate p { color: var(--muted); margin: 6px 0 22px; max-width: 420px; }
-.start { border: 0; cursor: pointer; border-radius: 999px; padding: 15px 30px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; font-size: 1.1rem; }
-.loading { color: var(--muted); font-size: 0.9rem; margin-top: 16px; }
 </style>
 </head>
 <body>
-<div class="gate" id="gate">
-  <div>
-    <div class="seal" aria-hidden="true">寫</div>
-    <h1>Bea Su Si · Writing</h1>
-    <p>Practise writing Chinese characters. Look at the character, write it freehand with your finger, then tap Check for a stroke-order score.</p>
-    <button class="start" id="startBtn" type="button">開始 · Start writing</button>
-  </div>
-</div>
-
-<div class="app" hidden id="app">
-  <header>
-    <div class="brand">
-      <div class="seal" aria-hidden="true">寫</div>
-      <div>
-        <h1>Bea Su Si · Writing</h1>
-        <p class="sub">The 100 words · Traditional characters · 繁體字</p>
-      </div>
-    </div>
-    <div class="nav">
-      <button class="btn" id="prev">‹ Back</button>
-      <button class="chip" id="jump" aria-pressed="false">List</button>
-      <span class="count" id="count">1 / 111</span>
-      <button class="btn" id="next">Next ›</button>
-    </div>
-  </header>
-
-  <main>
-    <section class="panel model">
-      <h2>Model <span class="py" id="modelPy"></span></h2>
-      <div class="stage"><div class="writer" id="model"></div></div>
-      <div class="panelbar">
-        <button class="btn" id="animate">&#9654; Stroke order</button>
+<div class="app" id="app">
+  <section class="ref">
+    <div class="stage"><div class="writer" id="model"></div></div>
+    <div class="refinfo">
+      <div class="pyrow">
+        <span class="py" id="modelPy"></span>
+        <button class="icon small" id="animate" type="button" title="Show the stroke order" aria-label="Show the stroke order">&#9654;</button>
       </div>
       <div class="sentence">
         <div class="zh" id="senZh"></div>
         <div class="en" id="senEn"></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="panel writing">
-      <div class="stage" id="padStage">
-        <canvas id="pad" aria-label="Writing space"></canvas>
-        <div class="padhint" id="padHint">Your turn &mdash; write it here</div>
-      </div>
-      <div class="padbar">
-        <div class="fb" id="fb">Write the character with your finger, then tap Check.</div>
-        <div class="btns">
-          <button class="btn" id="undo">&#8630; Undo</button>
-          <button class="btn" id="clear">Clear</button>
-          <button class="btn primary" id="check">&#10003; Check</button>
-        </div>
-      </div>
-    </section>
-  </main>
-</div>
+  <section class="writing">
+    <div class="stage" id="padStage">
+      <canvas id="pad" aria-label="Writing space"></canvas>
+      <div class="fb" id="fb" hidden></div>
+    </div>
+    <div class="toolbar">
+      <button class="icon" id="prev" type="button" title="Previous character" aria-label="Previous character">&#8249;</button>
+      <button class="icon" id="jump" type="button" title="All characters" aria-label="All characters">&#8801;</button>
+      <button class="icon" id="next" type="button" title="Next character" aria-label="Next character">&#8250;</button>
+      <span class="spacer"></span>
+      <button class="icon" id="undo" type="button" title="Undo last stroke" aria-label="Undo last stroke">&#8630;</button>
+      <button class="icon" id="clear" type="button" title="Clear" aria-label="Clear">&#10005;</button>
+      <button class="icon primary" id="check" type="button" title="Check stroke order" aria-label="Check stroke order">&#10003;</button>
+    </div>
+  </section>
 </div>
 
 <div class="sheet" id="sheet" hidden>
-  <div class="sheet-inner">
-    <h3>Jump to a character</h3>
-    <div class="cgrid" id="cgrid"></div>
-  </div>
+  <div class="sheet-inner"><div class="cgrid" id="cgrid"></div></div>
 </div>
 
 <script src="hanzi-writer.min.js"></script>
@@ -175,97 +119,78 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minm
 "use strict";
 const CHARS = window.CHARS || [];
 const $ = id => document.getElementById(id);
-const accent = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#b71c1c";
-const outline = () => getComputedStyle(document.documentElement).getPropertyValue("--outline").trim() || "#d8cccc";
+const cssVar = (n, d) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || d;
 
-/* ---- character data, loaded from the bundled data/ folder (works offline) ---- */
-const CACHE = {};
-const clone = d => JSON.parse(JSON.stringify(d));       // each writer needs its own object (HanziWriter mutates it)
+/* ---- character data (bundled in strokes.js, works offline) ---- */
+const clone = d => JSON.parse(JSON.stringify(d));   // HanziWriter mutates the data it is given
 function loadChar(char) {
-  const key = "u" + char.codePointAt(0).toString(16);
-  const src = (window.STROKES && window.STROKES[key]) || CACHE[char];   // bundled in strokes.js
-  if (src) return Promise.resolve(clone(src));
-  return fetch("data/" + key + ".json").then(r => { if (!r.ok) throw new Error("no data"); return r.json(); })
-    .then(d => (CACHE[char] = d, clone(d)));            // fallback, not needed when bundled
+  const src = window.STROKES && window.STROKES["u" + char.codePointAt(0).toString(16)];
+  return src ? Promise.resolve(clone(src)) : Promise.reject(new Error("no data"));
 }
 
-/* ---- progress ---- */
+/* ---- progress: new random order each time the page opens ---- */
 let idx = 0;
 let done = new Set();
 try { done = new Set(JSON.parse(localStorage.getItem("bss_write_done") || "[]")); } catch {}
-// The character order is reshuffled every time the app loads; going through them shows each once before any repeat.
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const ORDER = shuffle([...Array(CHARS.length).keys()]);
 const cur = () => CHARS[ORDER[idx]];
 const saveDone = () => { try { localStorage.setItem("bss_write_done", JSON.stringify([...done])); } catch {} };
 
-/* ---- sizing ---- */
+/* ---- reference panel ---- */
 let modelW = null;
 function modelSize() {
   const st = $("model").closest(".stage");
-  return Math.max(80, Math.floor(Math.min(st.clientWidth - 4, st.clientHeight - 4, 260)));
+  return Math.max(64, Math.floor(Math.min(st.clientWidth - 4, st.clientHeight - 4, 240)));
 }
-
-// Render the example sentence's English, highlighting (red) the word(s) the character means.
-function renderEn(sen, hl) {
+function renderEn(sen, hl) {   // English of the example sentence, the character's meaning in red
   const el = $("senEn"); el.textContent = "";
   if (!sen) return;
   const set = new Set((hl || []).map(w => w.toLowerCase()));
   el.append("“");
   for (const tok of sen.split(/([A-Za-z]+)/)) {
     if (!tok) continue;
-    if (/^[A-Za-z]+$/.test(tok) && set.has(tok.toLowerCase())) {
-      const b = document.createElement("b"); b.textContent = tok; el.append(b);
-    } else el.append(document.createTextNode(tok));
+    if (/^[A-Za-z]+$/.test(tok) && set.has(tok.toLowerCase())) { const b = document.createElement("b"); b.textContent = tok; el.append(b); }
+    else el.append(document.createTextNode(tok));
   }
   el.append("”");
 }
-
 function build() {
   const item = cur(); if (!item) return;
   const ch = item.c;
   $("modelPy").textContent = item.py || "";
-  $("count").textContent = (idx + 1) + " / " + CHARS.length;
   const senZh = $("senZh"); senZh.textContent = "";
-  if (item.s) {
-    for (const c of item.s) { if (c === ch) { const b = document.createElement("b"); b.textContent = c; senZh.append(b); } else senZh.append(document.createTextNode(c)); }
-  }
+  for (const c of item.s || "") { if (c === ch) { const b = document.createElement("b"); b.textContent = c; senZh.append(b); } else senZh.append(document.createTextNode(c)); }
   renderEn(item.sen, item.hl);
   $("prev").disabled = idx === 0;
   $("next").disabled = idx === CHARS.length - 1;
-
   const model = $("model"); model.innerHTML = "";
   const ms = modelSize();
   modelW = HanziWriter.create(model, ch, {
-    width: ms, height: ms, padding: 4, charDataLoader: loadChar,
-    showCharacter: true, showOutline: true, strokeColor: accent(), outlineColor: outline(),
+    width: ms, height: ms, padding: 3, charDataLoader: loadChar,
+    showCharacter: true, showOutline: true, strokeColor: cssVar("--accent", "#b71c1c"), outlineColor: cssVar("--outline", "#d8cccc"),
     strokeAnimationSpeed: 1, delayBetweenStrokes: 120
   });
   setupPad();
   renderGridState();
 }
 
-/* ---- free writing pad ----
-   The student writes the whole character however they like. Every stroke stays exactly as the finger drew it:
-   nothing is checked, corrected or tidied while writing. "Check" then scores the stroke order. */
+/* ---- writing pad: strokes stay exactly as drawn; nothing is checked until the student taps ✓ ---- */
 let pad = null;
-function inkColour() { return getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#1f1718"; }
 function setupPad() {
   const canvas = $("pad"), st = $("padStage");
   const dpr = window.devicePixelRatio || 1, w = st.clientWidth, h = st.clientHeight;
   canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-  pad = { canvas, ctx: canvas.getContext("2d"), dpr, w, h, strokes: [], cur: null, checked: false };
-  redrawPad();
-  setFb("Write the character with your finger, then tap Check.", "");
+  pad = { canvas, ctx: canvas.getContext("2d"), dpr, w, h, strokes: [], cur: null };
+  redrawPad(); setFb("");
 }
 function redrawPad() {
   if (!pad) return;
   const { ctx, dpr } = pad;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, pad.canvas.width, pad.canvas.height);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = Math.max(7, Math.min(pad.w, pad.h) / 30);
-  ctx.strokeStyle = inkColour();
-  $("padHint").hidden = pad.strokes.length > 0;
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = Math.max(6, Math.min(pad.w, pad.h) / 30);
+  ctx.strokeStyle = cssVar("--ink", "#1f1718");
   for (const p of pad.strokes) {
     if (!p.length) continue;
     ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
@@ -280,19 +205,18 @@ function padPoint(e) { const r = pad.canvas.getBoundingClientRect(); return [e.c
   c.addEventListener("pointerdown", e => {
     if (!pad || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
     e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch {}
+    setFb("");
     pad.cur = [padPoint(e)]; pad.strokes.push(pad.cur); redrawPad();
-    if (pad.checked) { pad.checked = false; setFb("Tap Check again when you've finished.", ""); }
   });
   c.addEventListener("pointermove", e => { if (!pad || !pad.cur || !e.isPrimary) return; pad.cur.push(padPoint(e)); redrawPad(); });
   const end = e => { if (pad && e.isPrimary) pad.cur = null; };
   c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
 })();
 
-/* ---- stroke-order scoring ----
-   Each stroke the student drew is matched to the most similar stroke of the real character (shape, direction and
-   position, after scaling both to the same size, so it doesn't matter where or how big they wrote). The score is how
-   many of the character's strokes were written in the correct relative order (the longest run in order), out of the
-   character's total number of strokes. */
+/* ---- stroke-order score ----
+   Each drawn stroke is matched to the most similar stroke of the real character (both scaled to the same size, so
+   where and how big the student writes doesn't matter). Score = strokes written in the correct relative order (the
+   longest run in order) out of the character's total strokes. */
 function resample(pts, n) {
   if (pts.length === 1) return Array(n).fill(pts[0]);
   const d = [0]; for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -337,31 +261,28 @@ window.__scoreStrokeOrder = scoreStrokeOrder;   // exposed for testing only
 function check() {
   if (!pad) return;
   const strokes = pad.strokes.filter(s => s.length);
-  if (!strokes.length) { setFb("Write the character first, then tap Check.", ""); return; }
+  if (!strokes.length) return;
   const medians = (window.STROKES["u" + cur().c.codePointAt(0).toString(16)] || {}).medians || [];
   const r = scoreStrokeOrder(strokes, medians);
-  const notes = [];
-  if (r.matched < r.refN) notes.push((r.refN - r.matched) + " stroke" + (r.refN - r.matched === 1 ? " seems" : "s seem") + " to be missing");
-  if (r.stuN > r.matched) notes.push((r.stuN - r.matched) + " stroke" + (r.stuN - r.matched === 1 ? "" : "s") + " didn't match the character");
-  let msg = "Stroke order: " + r.pct + "% — " + r.inOrder + " of " + r.refN + " strokes in the right order.";
-  if (notes.length) msg += " (" + notes.join("; ") + ".)";
-  if (r.pct === 100) msg = "完成！ " + msg + " Perfect!";
-  else if (r.pct < 70) msg += " Tap ▶ Stroke order to watch it, then Clear and try again.";
+  let msg = (r.pct === 100 ? "完成！ " : "") + "Stroke order " + r.pct + "% · " + r.inOrder + "/" + r.refN + " in order";
+  const missing = r.refN - r.matched, extra = r.stuN - r.matched;
+  if (missing > 0) msg += " · " + missing + " missing";
+  if (extra > 0) msg += " · " + extra + " unmatched";
   setFb(msg, r.pct >= 70 ? "good" : "bad");
-  pad.checked = true;
   done.add(cur().c); saveDone(); renderGridState();
 }
-function setFb(t, cls) { const f = $("fb"); f.textContent = t; f.className = "fb" + (cls ? " " + cls : ""); }
+function setFb(t, cls) { const f = $("fb"); f.textContent = t; f.className = "fb" + (cls ? " " + cls : ""); f.hidden = !t; }
 
-/* ---- navigation ---- */
+/* ---- controls ---- */
 function go(n) { idx = Math.min(CHARS.length - 1, Math.max(0, n)); build(); }
 $("prev").addEventListener("click", () => go(idx - 1));
 $("next").addEventListener("click", () => go(idx + 1));
 $("animate").addEventListener("click", () => { if (modelW) modelW.animateCharacter(); });
-$("clear").addEventListener("click", () => { if (pad) { pad.strokes = []; pad.cur = null; pad.checked = false; redrawPad(); setFb("Write the character with your finger, then tap Check.", ""); } });
-$("undo").addEventListener("click", () => { if (pad && pad.strokes.length) { pad.strokes.pop(); pad.checked = false; redrawPad(); setFb(pad.strokes.length ? "Last stroke removed." : "Write the character with your finger, then tap Check.", ""); } });
+$("clear").addEventListener("click", () => { if (pad) { pad.strokes = []; pad.cur = null; redrawPad(); setFb(""); } });
+$("undo").addEventListener("click", () => { if (pad && pad.strokes.length) { pad.strokes.pop(); redrawPad(); setFb(""); } });
 $("check").addEventListener("click", check);
-/* ---- jump grid ---- */
+
+/* ---- character list ---- */
 function renderGridState() {
   document.querySelectorAll("#cgrid .cg").forEach((b, i) => {
     b.classList.toggle("done", done.has(CHARS[i].c));
@@ -371,29 +292,24 @@ function renderGridState() {
 (function buildGrid() {
   const g = $("cgrid");
   CHARS.forEach((item, i) => {
-    const b = document.createElement("button"); b.className = "cg"; b.type = "button"; b.textContent = item.c;
-    b.title = item.py || "";
-    b.addEventListener("click", () => { $("sheet").hidden = true; $("jump").setAttribute("aria-pressed", "false"); go(ORDER.indexOf(i)); });
+    const b = document.createElement("button"); b.className = "cg"; b.type = "button"; b.textContent = item.c; b.title = item.py || "";
+    b.addEventListener("click", () => { $("sheet").hidden = true; go(ORDER.indexOf(i)); });
     g.appendChild(b);
   });
 })();
-$("jump").addEventListener("click", e => { const open = $("sheet").hidden; $("sheet").hidden = !open; e.currentTarget.setAttribute("aria-pressed", String(open)); if (open) renderGridState(); });
-$("sheet").addEventListener("click", e => { if (e.target === $("sheet")) { $("sheet").hidden = true; $("jump").setAttribute("aria-pressed", "false"); } });
+$("jump").addEventListener("click", () => { $("sheet").hidden = false; renderGridState(); });
+$("sheet").addEventListener("click", e => { if (e.target === $("sheet")) $("sheet").hidden = true; });
 
-/* ---- resize: rebuild writers at the new size (debounced) ---- */
-let rz = 0;
-let lastW = window.innerWidth;   // rebuild only when the width changes (rotation), never when Chrome's address bar slides,
-window.addEventListener("resize", () => {   // which would otherwise wipe the student's half-written character
+/* ---- resize: rebuild only on rotation (a width change), never when the browser's address bar slides ---- */
+let rz = 0, lastW = window.innerWidth;
+window.addEventListener("resize", () => {
   if (Math.abs(window.innerWidth - lastW) < 2) return;
   lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(build, 250);
 });
 
-/* ---- start ---- */
-$("startBtn").addEventListener("click", () => {
-  $("gate").hidden = true; $("app").hidden = false;
-  requestAnimationFrame(build);
-  setTimeout(build, 300);   // re-measure once the layout has settled, so the writers fit their panels
-});
+/* ---- start straight away ---- */
+requestAnimationFrame(build);
+setTimeout(build, 300);   // re-measure once the layout has settled
 </script>
 </body>
 </html>
