@@ -13,6 +13,7 @@
   --f-hanzi: "Noto Serif CJK TC", "Noto Serif TC", "Source Han Serif TC", serif;
   --f-answer: "Noto Sans CJK TC", "Noto Sans TC", "Source Han Sans TC", sans-serif;
   --f-ui: system-ui, "Roboto", "Segoe UI", sans-serif;
+  --f-latin: Georgia, "Times New Roman", serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -43,12 +44,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
 .w { padding: 6px 8px; border-radius: 6px; background: var(--bg); min-width: 0; }
 .w b { display: block; font-family: var(--f-hanzi); font-size: 1.3rem; font-weight: 500; }
+.lang-fr .w b { font-family: var(--f-latin); font-size: 1.05rem; }
 .w i { display: block; font-style: normal; font-size: 0.8rem; color: var(--accent); }
 .w span { display: block; font-size: 0.76rem; color: var(--muted); overflow-wrap: anywhere; }
 #log { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 18px; padding-block: 20px 26px; }
 .turn { min-width: 0; }
 .who { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 8px; }
 .bot .zh { font-family: var(--f-hanzi); font-weight: 500; font-size: clamp(2rem, 6.4vw, 2.8rem); line-height: 1.3; margin: 4px 0 0; overflow-wrap: anywhere; }
+.lang-fr .bot .zh { font-family: var(--f-latin); font-size: clamp(1.6rem, 5.2vw, 2.2rem); line-height: 1.25; }
 .bot .react { font-size: 0.72em; color: var(--muted); }
 ruby { ruby-position: under; margin-right: 0.08em; }
 rt { font-family: var(--f-ui); font-size: 0.4em; font-weight: 500; color: var(--accent); padding-top: 0.25em; }
@@ -57,12 +60,14 @@ rt { font-family: var(--f-ui); font-size: 0.4em; font-weight: 500; color: var(--
 .say { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 2px 4px; border-radius: 4px; font: inherit; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; }
 .me { margin-left: clamp(0px, 8vw, 64px); padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 .me .zh { font-family: var(--f-answer); font-size: clamp(1.45rem, 4.6vw, 1.85rem); margin: 4px 0 0; overflow-wrap: anywhere; }
+.lang-fr .me .zh { font-family: var(--f-latin); font-size: clamp(1.25rem, 4vw, 1.55rem); }
 .bad { color: var(--bad); background: var(--bad-soft); text-decoration: underline wavy var(--bad); text-underline-offset: 0.18em; border-radius: 3px; padding: 0 1px; }
 .extra { color: var(--good); }
 .lbl { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; margin-right: 6px; }
 .fix { margin: 8px 0 0; font-size: 0.95rem; }
 .fix .lbl { color: var(--good); }
 .fix .fz { font-family: var(--f-answer); font-size: 1.2rem; }
+.lang-fr .fix .fz { font-family: var(--f-latin); }
 .fix .fp { display: block; color: var(--muted); font-size: 0.86rem; }
 .tip { margin: 4px 0 0; font-size: 0.92rem; color: var(--muted); }
 .ok, .praise { margin: 6px 0 0; font-size: 0.9rem; color: var(--good); }
@@ -95,7 +100,12 @@ summary { cursor: pointer; width: max-content; max-width: 100%; }
 .gate .seal { width: 84px; height: 84px; font-size: 48px; border-radius: 10px; margin: 0 auto 20px; }
 .gate h1 { font-size: 2rem; }
 .gate p { color: var(--muted); margin: 6px 0 22px; }
-.gate .mic { margin: 0 auto; }
+.langs { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.langs .mic { min-width: 210px; justify-content: center; flex-direction: column; gap: 2px; padding: 16px 26px; }
+.langs .mic b { font-size: 1.35rem; }
+.langs .mic small { font-weight: 500; opacity: 0.9; font-size: 0.85rem; }
+.langs .mic.alt { background: #1f3a68; }
+.loading { color: var(--muted); margin-top: 18px; font-size: 0.95rem; }
 </style>
 </head>
 <body>
@@ -103,29 +113,34 @@ summary { cursor: pointer; width: max-content; max-width: 100%; }
   <div>
     <div class="seal" aria-hidden="true">說</div>
     <h1>Bea Su Si</h1>
-    <p>Mandarin conversation for beginners · 100 words · 繁體字</p>
-    <button class="mic" id="gateBtn" type="button">開始 · Tap to start</button>
+    <p>Which language would you like to practise?</p>
+    <div class="langs">
+      <button class="mic" type="button" data-lang="zh"><b>中文</b><small>Chinese · 100 words</small></button>
+      <button class="mic alt" type="button" data-lang="fr"><b>Français</b><small>French · 500 words</small></button>
+    </div>
+    <div class="loading" id="loading" hidden>Loading…</div>
   </div>
 </div>
-<div class="app">
+<div class="app" id="app" hidden>
   <header>
     <div class="brand">
-      <div class="seal" aria-hidden="true">說</div>
+      <div class="seal" aria-hidden="true" id="seal">說</div>
       <div>
         <h1>Bea Su Si</h1>
-        <p class="sub">Mandarin conversation for beginners · 100 words · 繁體字</p>
+        <p class="sub" id="sub"></p>
       </div>
     </div>
     <div class="tools">
       <label for="speed">Speed <select id="speed"><option value="0.75">Slow</option><option value="0.9" selected>Steady</option><option value="1">Normal</option></select></label>
       <button class="chip" id="enToggle" aria-pressed="false">English</button>
-      <button class="chip" id="wordsToggle" aria-pressed="false">100 words</button>
+      <button class="chip" id="wordsToggle" aria-pressed="false">Words</button>
+      <button class="chip" id="langBtn" title="Change language">Language</button>
     </div>
   </header>
 
   <section id="words" hidden>
-    <h2>The 100 words Bea Su Si uses</h2>
-    <p>Taiwan Mandarin, Traditional characters. You can use other words too; Bea will notice.</p>
+    <h2 id="wordsTitle"></h2>
+    <p id="wordsNote"></p>
     <div class="wgrid" id="wgrid"></div>
   </section>
 
@@ -145,176 +160,80 @@ summary { cursor: pointer; width: max-content; max-width: 100%; }
     <details id="typeBox">
       <summary>Type an answer instead</summary>
       <form class="type" id="typeForm">
-        <input type="text" id="typed" autocomplete="off" placeholder="Chinese characters" aria-label="Typed answer">
+        <input type="text" id="typed" autocomplete="off" aria-label="Typed answer">
         <button class="btn" type="submit">Send</button>
       </form>
     </details>
-    <p id="status">Press Answer, speak in Chinese, and Bea will listen until you stop.</p>
+    <p id="status"></p>
   </div>
 </div>
 <audio id="player" preload="auto"></audio>
-<script src="bank.js"></script>
 <script>
 "use strict";
-const B = window.BANK;
 const $ = id => document.getElementById(id);
 const log = $("log"), live = $("live"), statusEl = $("status"), mic = $("mic"), micLabel = $("micLabel"), player = $("player");
-let NATIVE = null;  // assigned below once the browser speech bridge is built
+let B = null;        // the loaded question bank (window.BANK)
+let L = null;        // the language profile in use
+let NATIVE = null;   // browser speech bridge
 
-/* ---------- Text tools ---------- */
-const PUNCT = /[\s，。！？、；：,.!?;:'"“”‘’（）()…~～-]/g;
-const S2T = {"们":"們","这":"這","么":"麼","谁":"誰","里":"裡","几":"幾","吗":"嗎","没":"沒","欢":"歡","来":"來","说":"說","会":"會","买":"買","学":"學","贵":"貴","热":"熱","师":"師","妈":"媽","湾":"灣","国":"國","饭":"飯","面":"麵","现":"現","号":"號","点":"點","两":"兩","个":"個","块":"塊","岁":"歲","书":"書","气":"氣","谢":"謝","见":"見","钱":"錢","为":"為","时":"時","对":"對","还":"還","给":"給","边":"邊","东":"東","车":"車","儿":"兒","间":"間","电":"電","视":"視","乐":"樂","爱":"愛","运":"運","动":"動","观":"觀","听":"聽","写":"寫","读":"讀","语":"語","汉":"漢","哪儿":"哪裡"};
+/* ================================================================== language profiles ==================== */
+const stripAcc = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+/* ---------- Chinese ---------- */
+const S2T = {"们":"們","这":"這","么":"麼","谁":"誰","里":"裡","几":"幾","吗":"嗎","没":"沒","欢":"歡","来":"來","说":"說","会":"會","买":"買","学":"學","贵":"貴","热":"熱","师":"師","妈":"媽","湾":"灣","国":"國","饭":"飯","面":"麵","现":"現","号":"號","点":"點","两":"兩","个":"個","块":"塊","岁":"歲","书":"書","气":"氣","谢":"謝","见":"見","钱":"錢","为":"為","时":"時","对":"對","还":"還","给":"給","边":"邊","东":"東","车":"車","儿":"兒","间":"間","电":"電","视":"視","乐":"樂","爱":"愛","运":"運","动":"動","观":"觀","听":"聽","写":"寫","读":"讀","语":"語","汉":"漢"};
 const DIG = "零一二三四五六七八九";
 function numToZh(n) {
   n = Number(n); if (!Number.isFinite(n) || n < 0 || n > 9999) return String(n);
   if (n < 10) return DIG[n];
   if (n < 20) return "十" + (n % 10 ? DIG[n % 10] : "");
   if (n < 100) return DIG[Math.floor(n / 10)] + "十" + (n % 10 ? DIG[n % 10] : "");
-  if (n >= 1000 && n <= 2099 && String(n).length === 4) return String(n).split("").map(d => DIG[d]).join(""); // years: 二〇二六 style
   return String(n).split("").map(d => DIG[d]).join("");
 }
-function normalise(text) {
+const ZH_PUNCT = /[\s，。！？、；：,.!?;:'"“”‘’（）()…~～-]/g;
+function zhNormalise(text) {
   let t = String(text || "");
   t = t.replace(/[0-9０-９]+/g, m => numToZh(m.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))));
   t = t.replace(/哪儿/g, "哪裡");
   t = [...t].map(c => S2T[c] || c).join("");
-  return t.replace(PUNCT, "");
+  return t.replace(ZH_PUNCT, "");
 }
-const VOCAB_MAP = new Map(B.vocab.map(v => [v[0], v[1]]));
-const VOCAB_CHARS = new Set(B.vocab.flatMap(v => [...v[0]]));
-const MAXW = Math.max(...B.vocab.map(v => v[0].length));
-function toRuby(text) {
-  // Split into list words (with pinyin); anything else is shown without pinyin.
-  const out = []; let i = 0; const s = [...text];
-  while (i < s.length) {
-    let hit = null;
-    for (let L = Math.min(MAXW, s.length - i); L >= 1; L--) { const w = s.slice(i, i + L).join(""); if (VOCAB_MAP.has(w)) { hit = w; break; } }
-    if (hit) { out.push([hit, VOCAB_MAP.get(hit)]); i += [...hit].length; }
-    else { out.push([s[i], ""]); i++; }
-  }
-  return out;
-}
-function pinyinOf(text) { return toRuby(text).map(p => p[1] || p[0]).join(" ").replace(/\s([，。！？])/g, "$1").replace(/\s+/g, " ").trim(); }
-
-/* ---------- Matching an answer against one acceptable pattern ---------- */
-const NUMCH = new Set([..."零一二三四五六七八九十兩〇"]);
-function tokens(pattern) {
-  const out = []; const re = /\{(NAME|NUM|PLACE)\}/g; let last = 0, m;
-  const lit = s => { for (const c of normalise(s)) out.push({ c }); };
-  while ((m = re.exec(pattern))) { lit(pattern.slice(last, m.index)); out.push({ slot: m[1] }); last = re.lastIndex; }
-  lit(pattern.slice(last));
-  return out;
-}
-// Edit-distance alignment: returns cost and, per answer character, "ok" | "bad" | "slot" | "extra", plus slot fills and edits.
-function align(ans, pat) {
-  const A = [...ans], P = pat, n = A.length, m = P.length;
-  const INF = 1e9;
-  const D = Array.from({ length: n + 1 }, () => new Float64Array(m + 1).fill(INF));
-  const BK = Array.from({ length: n + 1 }, () => new Array(m + 1));
-  D[0][0] = 0;
-  const extraCost = c => (VOCAB_CHARS.has(c) || NUMCH.has(c)) ? 1 : 0.35; // words beyond the 100 cost little
-  for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
-    const d = D[i][j]; if (d >= INF) continue;
-    // insertion: extra answer char
-    if (i < n && d + extraCost(A[i]) < D[i + 1][j]) { D[i + 1][j] = d + extraCost(A[i]); BK[i + 1][j] = ["ins", i, j]; }
-    if (j < m) {
-      const t = P[j];
-      if (t.slot) {
-        const max = t.slot === "NAME" ? 4 : t.slot === "PLACE" ? 5 : 6;
-        if (d + 1.5 < D[i][j + 1]) { D[i][j + 1] = d + 1.5; BK[i][j + 1] = ["slot0", i, j]; }
-        for (let k = 1; k <= max && i + k <= n; k++) {
-          const piece = A.slice(i, i + k);
-          let c = d;
-          if (t.slot === "NUM" && !piece.every(ch => NUMCH.has(ch))) c += 2;
-          if (c < D[i + k][j + 1]) { D[i + k][j + 1] = c; BK[i + k][j + 1] = ["slot", i, j, k]; }
-        }
-      } else {
-        if (d + 1 < D[i][j + 1]) { D[i][j + 1] = d + 1; BK[i][j + 1] = ["del", i, j]; }
-        if (i < n) {
-          const c = d + (A[i] === t.c ? 0 : 1);
-          if (c < D[i + 1][j + 1]) { D[i + 1][j + 1] = c; BK[i + 1][j + 1] = [A[i] === t.c ? "eq" : "sub", i, j]; }
-        }
-      }
+const ZH_NUM = new Set([..."零一二三四五六七八九十兩〇"]);
+function zhProfile() {
+  const VOCAB_MAP = new Map(B.vocab.map(v => [v[0], v[1]]));
+  const VOCAB_CHARS = new Set(B.vocab.flatMap(v => [...v[0]]));
+  const MAXW = Math.max(...B.vocab.map(v => v[0].length));
+  const toRuby = text => {
+    const out = []; let i = 0; const s = [...text];
+    while (i < s.length) {
+      let hit = null;
+      for (let k = Math.min(MAXW, s.length - i); k >= 1; k--) { const w = s.slice(i, i + k).join(""); if (VOCAB_MAP.has(w)) { hit = w; break; } }
+      if (hit) { out.push([hit, VOCAB_MAP.get(hit)]); i += [...hit].length; } else { out.push([s[i], ""]); i++; }
     }
-  }
-  const marks = new Array(n).fill("ok"), fills = {}, edits = [];
-  let i = n, j = m;
-  while (i > 0 || j > 0) {
-    const b = BK[i][j]; if (!b) break;
-    const [op, pi, pj, k] = b;
-    if (op === "ins") { marks[pi] = extraCost(A[pi]) < 1 ? "extra" : "bad"; if (marks[pi] === "bad") edits.unshift({ type: "extra", got: A[pi] }); }
-    else if (op === "sub") { marks[pi] = "bad"; edits.unshift({ type: "sub", got: A[pi], want: P[pj].c }); }
-    else if (op === "del") { edits.unshift({ type: "missing", want: P[pj].c, at: pi }); }
-    else if (op === "slot") { for (let q = pi; q < pi + k; q++) marks[q] = "slot"; fills[P[pj].slot] = A.slice(pi, pi + k).join(""); }
-    else if (op === "slot0") { edits.unshift({ type: "missing", want: "…", at: pi }); }
-    i = pi; j = pj;
-  }
-  const litLen = P.filter(t => !t.slot).length + P.filter(t => t.slot).length * 2;
-  return { cost: D[n][m], ratio: D[n][m] / Math.max(1, Math.max(litLen, n)), marks, fills, edits };
+    return out;
+  };
+  return {
+    code: "zh", name: "Chinese", speech: "zh-TW", seal: "說", seenKey: "bss_seen", wordsN: 100,
+    sub: "Mandarin conversation for beginners · 100 words · 繁體字",
+    wordsTitle: "The 100 words Bea Su Si uses", wordsNote: "Taiwan Mandarin, Traditional characters. You can use other words too; Bea will notice.",
+    toks: text => [...zhNormalise(text)],
+    eq: (a, b) => a === b,
+    known: c => VOCAB_CHARS.has(c) || ZH_NUM.has(c),
+    slotPenalty: () => 0,
+    numForEnglish: s => s,
+    isNum: c => ZH_NUM.has(c),
+    slotMax: { NAME: 4, PLACE: 5, NUM: 6 },
+    join: toks => toks.join(""),
+    endMark: "。",
+    words: text => toRuby(zhNormalise(text)).map(x => x[0]),
+    pinyin: text => toRuby(text).map(p => p[1] || p[0]).join(" ").replace(/\s([，。！？])/g, "$1").replace(/\s+/g, " ").trim(),
+    showQuestion: (q, el) => el.append(rubyLine(q.w)),
+    showReact: (r, el) => { el.append(rubyLine(r.w, "react"), document.createElement("br")); },
+    audio: async key => key,
+    fillName: s => s,
+    wordCard: v => [v[0], v[1], v[2]],
+    placeholder: "Chinese characters"
+  };
 }
-function fill(pattern, fills) {
-  return pattern.replace(/\{(NAME|NUM|PLACE)\}/g, (_, s) => fills[s] || (s === "NUM" ? "三" : "＿＿"));
-}
-function judge(alternatives, q) {
-  let best = null;
-  for (const alt of alternatives) {
-    const ans = normalise(alt);
-    if (!ans) continue;
-    for (const a of q.a) {
-      const r = align(ans, tokens(a.a));
-      if (!best || r.ratio < best.ratio || (r.ratio === best.ratio && r.cost < best.cost)) best = { ...r, ans, a };
-    }
-  }
-  if (!best) return null;
-  const count = k => best.marks.filter(x => x === k).length;
-  const matched = count("ok") + count("slot"), extra = count("extra");
-  const patLit = tokens(best.a.a).filter(t => !t.slot).length;
-  const okCovered = tokens(best.a.a).filter(t => !t.slot).length - best.edits.filter(e => e.type === "missing" || e.type === "sub").length;
-  // Words beyond the 100 are welcome, but only around a recognisable answer.
-  const recognisable = matched >= Math.max(1, Math.ceil(patLit * 0.6)) && extra <= Math.max(2, matched) && (patLit === 0 || okCovered / patLit >= 0.5);
-  if (!recognisable) best.verdict = "nonsense";
-  else if (!best.edits.length) best.verdict = "correct";
-  else best.verdict = best.ratio <= 0.45 ? "mistakes" : "nonsense";
-  return best;
-}
-// Word-level comparison of what was said with the correct sentence, for the tip line.
-function wordTip(said, model) {
-  const a = toRuby(said).map(x => x[0]).filter(w => !PUNCT.test(w)), b = toRuby(normalise(model)).map(x => x[0]);
-  PUNCT.lastIndex = 0;
-  const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-  const ops = []; let i = 0, j = 0;
-  while (i < n || j < m) {
-    if (i < n && j < m && a[i] === b[j]) { i++; j++; continue; }
-    const got = [], want = [];
-    while (i < n && (j >= m || L[i + 1][j] >= L[i][j + 1]) && !(j < m && a[i] === b[j])) got.push(a[i++]);
-    while (j < m && (i >= n || L[i][j + 1] > L[i + 1][j] || got.length) && !(i < n && a[i] === b[j])) want.push(b[j++]);
-    if (!got.length && !want.length) { if (i < n) got.push(a[i++]); else want.push(b[j++]); }
-    if (got.length && want.length) ops.push(`say ${want.join("")} instead of ${got.join("")}`);
-    else if (want.length) ops.push(`${want.join("")} is missing`);
-    else ops.push(`${got.join("")} isn't needed here`);
-  }
-  if (!ops.length) return "";
-  const t = ops.slice(0, 3).join("; ");
-  return t[0].toUpperCase() + t.slice(1) + ".";
-}
-
-/* ---------- Conversation state ---------- */
-let current = null;         // question id
-let topic = null, inTopic = 0, topicLimit = 8;
-let asked = new Set();
-let ended = false, listening = false, thinking = false;
-let stats = { answers: 0, withMistakes: 0, fixes: [], extra: 0 };
-let showEn = false, rate = 0.9;
-let seen = new Set();
-try { seen = new Set(JSON.parse(localStorage.getItem("bss_seen") || "[]")); } catch {}
-function remember(id) { seen.add(id); if (seen.size >= Object.keys(B.q).length * 0.9) seen = new Set([id]); try { localStorage.setItem("bss_seen", JSON.stringify([...seen])); } catch {} }
-
-const setStatus = t => { statusEl.textContent = t; };
-const scrollEnd = () => requestAnimationFrame(() => log.scrollTo({ top: log.scrollHeight, behavior: "smooth" }));
-const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-const fresh = ids => { const a = ids.filter(id => !asked.has(id) && !seen.has(id)); return a.length ? a : ids.filter(id => !asked.has(id)); };
-
 function rubyLine(words, cls) {
   const p = document.createElement("span"); if (cls) p.className = cls;
   for (const [h, py] of words) {
@@ -325,19 +244,240 @@ function rubyLine(words, cls) {
   return p;
 }
 
-/* ---------- Audio ---------- */
-let queue = [];
-function playQueue(files) {
-  queue = files.slice(); player.pause(); nextClip();
+/* ---------- French ---------- */
+const FR_UNITS = ["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize"];
+const FR_TENS = {20:"vingt",30:"trente",40:"quarante",50:"cinquante",60:"soixante"};
+function numToFr(n) {
+  n = Number(n); if (!Number.isFinite(n) || n < 0 || n > 9999) return String(n);
+  if (n <= 16) return FR_UNITS[n];
+  if (n < 20) return "dix " + FR_UNITS[n - 10];
+  if (n < 70) { const t = Math.floor(n / 10) * 10, u = n % 10; return FR_TENS[t] + (u === 0 ? "" : u === 1 ? " et un" : " " + FR_UNITS[u]); }
+  if (n < 80) return "soixante " + (n === 71 ? "et onze" : numToFr(n - 60));
+  if (n < 100) { const r = n - 80; return r === 0 ? "quatre vingts" : "quatre vingt " + numToFr(r); }
+  if (n < 1000) { const h = Math.floor(n / 100), r = n % 100; return (h === 1 ? "cent" : FR_UNITS[h] + " cent" + (r ? "" : "s")) + (r ? " " + numToFr(r) : ""); }
+  const th = Math.floor(n / 1000), r = n % 1000;
+  return (th === 1 ? "mille" : numToFr(th) + " mille") + (r ? " " + numToFr(r) : "");
+}
+function frToks(text) {
+  let t = String(text || "").replace(/’/g, "'").replace(/ /g, " ");
+  t = t.replace(/\d+/g, m => " " + numToFr(m) + " ");
+  t = t.replace(/[.,!?;:«»"()…“”]/g, " ").replace(/-/g, " ").toLowerCase();
+  const out = [];
+  for (let w of t.split(/\s+/)) {
+    if (!w) continue;
+    if (w === "aujourd'hui") { out.push(w); continue; }
+    while (w.slice(0, -1).includes("'")) { const k = w.indexOf("'") + 1; out.push(w.slice(0, k)); w = w.slice(k); }
+    if (w && w !== "'") out.push(w);
+  }
+  return out;
+}
+const FR_VAL = {"zéro":0,"un":1,"une":1,"deux":2,"trois":3,"quatre":4,"cinq":5,"six":6,"sept":7,"huit":8,"neuf":9,"dix":10,"onze":11,"douze":12,"treize":13,"quatorze":14,"quinze":15,"seize":16,"trente":30,"quarante":40,"cinquante":50,"soixante":60};
+function frWordsToNum(ws) {
+  let total = 0, cur = 0, any = false;
+  for (const w of ws) {
+    if (w === "et" || !w) continue;
+    if (/^\d+$/.test(w)) { cur += Number(w); any = true; continue; }
+    if (w === "cent" || w === "cents") cur = (cur || 1) * 100;
+    else if (w === "mille") { total += (cur || 1) * 1000; cur = 0; }
+    else if (w === "vingt" || w === "vingts") cur = (cur % 100 === 4) ? cur - 4 + 80 : cur + 20;
+    else if (w in FR_VAL) cur += FR_VAL[w];
+    else return null;
+    any = true;
+  }
+  return any ? total + cur : null;
+}
+const FR_NUMWORDS = new Set(["zéro","un","une","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","vingt","vingts","trente","quarante","cinquante","soixante","cent","cents","mille","et"]);
+function frProfile() {
+  const FORMS = B.forms || {};
+  const key = w => stripAcc(w).replace(/'/g, "");   // accents and apostrophes don't decide a match
+  const LEM = new Map();                       // key -> lemma
+  for (const [f, l] of Object.entries(FORMS)) if (!LEM.has(key(f))) LEM.set(key(f), l);
+  // Place names, months, days … (their English starts with a capital) may legitimately fill a name/place slot.
+  const PROPER = new Set(B.vocab.filter(v => v[2] === "noun" && /^[A-Z]/.test(v[1])).map(v => v[0]));
+  // Words that sound the same are treated as the same answer (fatigué / fatiguée, mange / mangent, parler / parlé),
+  // but only when they are forms of the same word, so different words are never confused.
+  const phon = w => { for (let k = 0; k < 3; k++) { const n = w.replace(/(aient|ais|ait|ent|es|s|x|e)$/, ""); const m = n.length >= 3 ? n : w; const o = m.replace(/(er|ez|ai)$/, ""); w = (o.length >= 3 ? o : m); } return w; };
+  const eq = (a, b) => {
+    const sa = key(a), sb = key(b);
+    if (sa === sb) return true;
+    const la = LEM.get(sa), lb = LEM.get(sb);
+    return !!la && la === lb && phon(sa) === phon(sb);
+  };
+  return {
+    code: "fr", name: "French", speech: "fr-FR", seal: "Fr", seenKey: "bss_seen_fr", wordsN: 500,
+    sub: "French conversation for beginners · 500 words",
+    wordsTitle: "The 500 words Bea Su Si uses", wordsNote: "Any form of these words is fine (suis, était, petite …). You can use other words too; Bea will notice.",
+    toks: frToks,
+    eq,
+    known: t => LEM.has(key(t)) || FR_NUMWORDS.has(t),
+    // A name/place slot filled with ordinary vocabulary ("je m appelle", "banane avion") is not a real name.
+    slotPenalty: (slot, toks) => slot === "NUM" ? 0 : toks.filter(t => LEM.has(key(t)) && !PROPER.has(LEM.get(key(t))) && !FR_NUMWORDS.has(t)).length * 0.9,
+    numForEnglish: s => { const n = frWordsToNum(s.split(" ")); return n === null ? s : String(n); },
+    isNum: t => FR_NUMWORDS.has(t) || /^\d+$/.test(t),
+    slotMax: { NAME: 3, PLACE: 4, NUM: 5 },
+    join: toks => toks.reduce((s, w, i) => s + (i && !toks[i - 1].endsWith("'") ? " " : "") + w, ""),
+    endMark: ".",
+    words: frToks,
+    pinyin: null,
+    showQuestion: (q, el) => el.append(document.createTextNode(q.text)),
+    showReact: (r, el) => { const s = document.createElement("span"); s.className = "react"; s.textContent = r.text; el.append(s, document.createElement("br")); },
+    audio: frAudio,
+    fillName: s => s.replace(/(^|\s)(\S)/g, (m, a, c) => a + c.toUpperCase()),
+    wordCard: v => [v[0], v[2] === "verb" ? "verb" : "", v[1]],
+    placeholder: "French words"
+  };
+}
+// French recordings are packed one file per topic (fr_audio/<topic>.js) so the site needs few files.
+const frPacks = {};
+function frAudio(key) {               // key "q:<id>" or "r:<n>"
+  const [kind, id] = key.split(":");
+  const pack = kind === "r" ? "reacts" : (B.q[id] || {}).t;
+  if (!pack) return Promise.resolve("");
+  if (!frPacks[pack]) frPacks[pack] = new Promise(res => {
+    const s = document.createElement("script"); s.src = "fr_audio/" + pack + ".js";
+    s.onload = res; s.onerror = res; document.head.append(s);
+  });
+  return frPacks[pack].then(() => ((window.FR_AUDIO || {})[kind === "r" ? "r" + id : id]) || "");
+}
+
+/* ================================================================== matching ============================== */
+// A pattern is a list of tokens: {c: word-or-character} or {slot: NAME|NUM|PLACE}.
+function patTokens(pattern) {
+  const out = []; const re = /\{(NAME|NUM|PLACE)\}/g; let last = 0, m;
+  const lit = s => { for (const c of L.toks(s)) out.push({ c }); };
+  while ((m = re.exec(pattern))) { lit(pattern.slice(last, m.index)); out.push({ slot: m[1] }); last = re.lastIndex; }
+  lit(pattern.slice(last));
+  return out;
+}
+// Edit-distance alignment of the answer tokens with a pattern: cost, per-token marks ("ok"|"bad"|"slot"|"extra"), slot fills, edits.
+function align(A, P) {
+  const n = A.length, m = P.length, INF = 1e9;
+  const D = Array.from({ length: n + 1 }, () => new Float64Array(m + 1).fill(INF));
+  const BK = Array.from({ length: n + 1 }, () => new Array(m + 1));
+  D[0][0] = 0;
+  const extraCost = c => L.known(c) ? 1 : 0.35;   // words beyond the list cost little
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
+    const d = D[i][j]; if (d >= INF) continue;
+    if (i < n && d + extraCost(A[i]) < D[i + 1][j]) { D[i + 1][j] = d + extraCost(A[i]); BK[i + 1][j] = ["ins", i, j]; }
+    if (j < m) {
+      const t = P[j];
+      if (t.slot) {
+        if (d + 1.5 < D[i][j + 1]) { D[i][j + 1] = d + 1.5; BK[i][j + 1] = ["slot0", i, j]; }
+        for (let k = 1; k <= L.slotMax[t.slot] && i + k <= n; k++) {
+          let c = d + L.slotPenalty(t.slot, A.slice(i, i + k));
+          if (t.slot === "NUM" && !A.slice(i, i + k).every(L.isNum)) c += 2;
+          if (c < D[i + k][j + 1]) { D[i + k][j + 1] = c; BK[i + k][j + 1] = ["slot", i, j, k]; }
+        }
+      } else {
+        if (d + 1 < D[i][j + 1]) { D[i][j + 1] = d + 1; BK[i][j + 1] = ["del", i, j]; }
+        if (i < n) {
+          const same = L.eq(A[i], t.c), c = d + (same ? 0 : 1);
+          if (c < D[i + 1][j + 1]) { D[i + 1][j + 1] = c; BK[i + 1][j + 1] = [same ? "eq" : "sub", i, j]; }
+        }
+      }
+    }
+  }
+  const marks = new Array(n).fill("ok"), fills = {}, edits = [];
+  let i = n, j = m;
+  while (i > 0 || j > 0) {
+    const b = BK[i][j]; if (!b) break;
+    const [op, pi, pj, k] = b;
+    if (op === "ins") { marks[pi] = extraCost(A[pi]) < 1 ? "extra" : "bad"; if (marks[pi] === "bad") edits.unshift({ type: "extra" }); }
+    else if (op === "sub") { marks[pi] = "bad"; edits.unshift({ type: "sub" }); }
+    else if (op === "del") { edits.unshift({ type: "missing" }); }
+    else if (op === "slot") {
+      const piece = A.slice(pi, pi + k);
+      for (let q = pi; q < pi + k; q++) marks[q] = "slot";
+      fills[P[pj].slot] = L.join(piece);
+      if (L.slotPenalty(P[pj].slot, piece) > 0) { for (let q = pi; q < pi + k; q++) marks[q] = "bad"; edits.unshift({ type: "sub" }); }
+    }
+    else if (op === "slot0") { edits.unshift({ type: "missing" }); }
+    i = pi; j = pj;
+  }
+  const litLen = P.filter(t => !t.slot).length + P.filter(t => t.slot).length * 2;
+  return { cost: D[n][m], ratio: D[n][m] / Math.max(1, Math.max(litLen, n)), marks, fills, edits };
+}
+function fill(pattern, fills, english) {
+  return pattern.replace(/\{(NAME|NUM|PLACE)\}/g, (_, s) => {
+    const v = fills[s];
+    if (!v) return s === "NUM" ? (english ? "3" : (L.code === "zh" ? "三" : "trois")) : "＿＿";
+    if (s === "NUM") return english ? L.numForEnglish(v) : v;
+    return L.fillName(v);
+  });
+}
+function judge(alternatives, q) {
+  let best = null;
+  for (const alt of alternatives) {
+    const ans = L.toks(alt);
+    if (!ans.length) continue;
+    for (const a of q.a) {
+      const r = align(ans, patTokens(a.a));
+      if (!best || r.ratio < best.ratio || (r.ratio === best.ratio && r.cost < best.cost)) best = { ...r, ans, a };
+    }
+  }
+  if (!best) return null;
+  const count = k => best.marks.filter(x => x === k).length;
+  const matched = count("ok") + count("slot"), extra = count("extra");
+  const lits = patTokens(best.a.a).filter(t => !t.slot).length;
+  const okCovered = lits - best.edits.filter(e => e.type === "missing" || e.type === "sub").length;
+  // Words beyond the list are welcome, but only around a recognisable answer.
+  const recognisable = matched >= Math.max(1, Math.ceil(lits * 0.6)) && extra <= Math.max(2, matched) && (lits === 0 || okCovered / lits >= 0.5);
+  if (!recognisable) best.verdict = "nonsense";
+  else if (!best.edits.length) best.verdict = "correct";
+  else best.verdict = best.ratio <= 0.45 ? "mistakes" : "nonsense";
+  return best;
+}
+// Word-level comparison of what was said with the correct sentence, for the tip line.
+function wordTip(saidToks, model) {
+  const a = L.code === "zh" ? L.words(L.join(saidToks)) : saidToks, b = L.words(model);
+  const n = a.length, m = b.length, T = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  const eq = (x, y) => L.eq(x, y);
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = eq(a[i], b[j]) ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+  const ops = []; let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && eq(a[i], b[j])) { i++; j++; continue; }
+    const got = [], want = [];
+    while (i < n && (j >= m || T[i + 1][j] >= T[i][j + 1]) && !(j < m && eq(a[i], b[j]))) got.push(a[i++]);
+    while (j < m && (i >= n || T[i][j + 1] > T[i + 1][j] || got.length) && !(i < n && eq(a[i], b[j]))) want.push(b[j++]);
+    if (!got.length && !want.length) { if (i < n) got.push(a[i++]); else want.push(b[j++]); }
+    if (got.length && want.length) ops.push(`say ${L.join(want)} instead of ${L.join(got)}`);
+    else if (want.length) ops.push(`${L.join(want)} is missing`);
+    else ops.push(`${L.join(got)} isn't needed here`);
+  }
+  if (!ops.length) return "";
+  const t = ops.slice(0, 3).join("; ");
+  return t[0].toUpperCase() + t.slice(1) + ".";
+}
+
+/* ================================================================== conversation ========================== */
+let current = null, topic = null, inTopic = 0, topicLimit = 8;
+let asked = new Set(), ended = false, listening = false;
+let stats = { answers: 0, withMistakes: 0, fixes: [], extra: 0 };
+let showEn = false, rate = 0.9, seen = new Set();
+function loadSeen() { try { seen = new Set(JSON.parse(localStorage.getItem(L.seenKey) || "[]")); } catch { seen = new Set(); } }
+function remember(id) { seen.add(id); if (seen.size >= Object.keys(B.q).length * 0.9) seen = new Set([id]); try { localStorage.setItem(L.seenKey, JSON.stringify([...seen])); } catch {} }
+const setStatus = t => { statusEl.textContent = t; };
+const scrollEnd = () => requestAnimationFrame(() => log.scrollTo({ top: log.scrollHeight, behavior: "smooth" }));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const fresh = ids => { const a = ids.filter(id => !asked.has(id) && !seen.has(id)); return a.length ? a : ids.filter(id => !asked.has(id)); };
+
+/* ---------- audio ---------- */
+let queue = [], playToken = 0;
+async function playQueue(keys) {
+  const my = ++playToken; queue = []; player.pause();
+  const srcs = [];
+  for (const k of keys) { const s = await L.audio(k); if (my !== playToken) return; if (s) srcs.push(s); }
+  queue = srcs; nextClip();
 }
 function nextClip() {
   const f = queue.shift(); if (!f) return;
   player.src = f; player.playbackRate = rate; player.play().catch(() => setStatus("Press Hear again to listen."));
 }
 player.addEventListener("ended", nextClip);
-function stopAudio() { queue = []; player.pause(); NATIVE?.stopSpeaking?.(); }
+function stopAudio() { playToken++; queue = []; player.pause(); NATIVE?.stopSpeaking?.(); }
 
-/* ---------- Turns ---------- */
+/* ---------- turns ---------- */
+let lastFiles = [];
 function ask(id, reactIdx) {
   const q = B.q[id]; current = id; asked.add(id); remember(id);
   if (q.t !== topic) { topic = q.t; inTopic = 0; topicLimit = 6 + Math.floor(Math.random() * 5); }
@@ -352,15 +492,13 @@ function ask(id, reactIdx) {
   say.addEventListener("click", () => playQueue(files));
   who.append(say);
   const zh = document.createElement("p"); zh.className = "zh";
-  if (react) { zh.append(rubyLine(react.w, "react"), document.createElement("br")); }
-  zh.append(rubyLine(q.w));
+  if (react) L.showReact(react, zh);
+  L.showQuestion(q, zh);
   const en = document.createElement("p"); en.className = "en"; en.textContent = (react ? react.en + " " : "") + q.en; en.hidden = !showEn;
   a.append(who, zh, en); log.append(a); scrollEnd();
   lastFiles = files;
   playQueue(files);
 }
-let lastFiles = [];
-
 function nextQuestion(match) {
   let id = null;
   const okAnswer = match && match.verdict !== "nonsense";
@@ -370,10 +508,8 @@ function nextQuestion(match) {
     const others = Object.keys(B.topics).filter(t => t !== topic);
     const t = pick(others); const f = fresh(B.topics[t].open); id = pick(f.length ? f : B.topics[t].q);
   }
-  const r = okAnswer && Number.isInteger(match.a.r) ? match.a.r : -1;
-  ask(id, r);
+  ask(id, okAnswer && Number.isInteger(match.a.r) ? match.a.r : -1);
 }
-
 function showAnswer(alternatives) {
   const q = B.q[current];
   const m = judge(alternatives, q);
@@ -383,17 +519,17 @@ function showAnswer(alternatives) {
   a.append(who, zh);
   stats.answers++;
   if (!m) { zh.textContent = alternatives[0] || ""; a.append(Object.assign(document.createElement("p"), { className: "meta", textContent: "Bea couldn't read that answer." })); log.append(a); scrollEnd(); return null; }
-  const chars = [...m.ans];
-  chars.forEach((c, k) => {
-    const sp = document.createElement("span"); sp.textContent = c;
+  m.ans.forEach((c, k) => {
+    if (k && L.code === "fr" && !m.ans[k - 1].endsWith("'")) zh.append(" ");
+    const sp = document.createElement("span");
+    sp.textContent = (k === 0 && L.code === "fr") ? c[0].toUpperCase() + c.slice(1) : c;
     const mk = m.verdict === "nonsense" ? "bad" : m.marks[k];
     if (mk === "bad") sp.className = "bad"; else if (mk === "extra") sp.className = "extra";
     zh.append(sp);
   });
-  zh.append("。");
-  const eng = document.createElement("p"); eng.className = "en";
-  if (m.verdict !== "nonsense") { eng.textContent = "“" + fill(m.a.en, m.fills) + "”"; a.append(eng); }
-  const extras = chars.filter((c, k) => m.marks[k] === "extra");
+  zh.append(L.endMark);
+  if (m.verdict !== "nonsense") { const eng = document.createElement("p"); eng.className = "en"; eng.textContent = "“" + fill(m.a.en, m.fills, true) + "”"; a.append(eng); }
+  const extras = m.ans.filter((c, k) => m.marks[k] === "extra");
   if (m.verdict === "correct") {
     a.append(Object.assign(document.createElement("p"), { className: "ok", textContent: "No mistakes" }));
   } else {
@@ -402,23 +538,22 @@ function showAnswer(alternatives) {
     const f = document.createElement("p"); f.className = "fix";
     const l = document.createElement("span"); l.className = "lbl"; l.textContent = m.verdict === "nonsense" ? "You could say" : "Correct";
     const fz = document.createElement("span"); fz.className = "fz"; fz.textContent = model;
-    const fp = document.createElement("span"); fp.className = "fp"; fp.textContent = pinyinOf(model);
     f.append(l, fz);
     if (NATIVE?.speak) { const s = document.createElement("button"); s.className = "say"; s.type = "button"; s.textContent = "Play"; s.addEventListener("click", () => NATIVE.speak(model, rate)); f.append(s); }
-    f.append(fp); a.append(f);
+    if (L.pinyin) { const fp = document.createElement("span"); fp.className = "fp"; fp.textContent = L.pinyin(model); f.append(fp); }
+    a.append(f);
     if (m.verdict === "mistakes") { const t = wordTip(m.ans, model); if (t) a.append(Object.assign(document.createElement("p"), { className: "tip", textContent: t })); }
-    stats.withMistakes++; stats.fixes.push({ said: m.ans, fixed: model });
+    stats.withMistakes++; stats.fixes.push({ said: L.join(m.ans), fixed: model });
   }
   if (extras.length && m.verdict !== "nonsense") {
     const pr = document.createElement("p"); pr.className = "praise";
-    const l = document.createElement("span"); l.className = "lbl"; l.textContent = "Beyond the 100";
-    pr.append(l, `Well done for using ${extras.join("")}, which goes beyond the 100 words.`);
+    const l = document.createElement("span"); l.className = "lbl"; l.textContent = "Beyond the " + L.wordsN;
+    pr.append(l, `Well done for using ${L.join(extras)}, which goes beyond the ${L.wordsN} words.`);
     a.append(pr); stats.extra += extras.length;
   }
   log.append(a); scrollEnd();
   return m;
 }
-
 function submit(alternatives) {
   if (ended) return;
   alternatives = (alternatives || []).map(s => String(s || "").trim()).filter(Boolean);
@@ -429,13 +564,13 @@ function submit(alternatives) {
   setTimeout(() => { if (!ended) nextQuestion(m); }, 900);
 }
 
-/* ---------- Microphone (browser speech recognition) ---------- */
+/* ---------- microphone (browser speech recognition) ---------- */
 const meter = $("meter"), rungs = [...meter.children];
 function drawMeter(level) { rungs.forEach((r, i) => r.classList.toggle("lit", i < level)); }
 window.onSpeech = ev => {
-  if (ev.type === "ready") { listening = true; meter.hidden = false; drawMeter(0); setStatus("Listening… speak in Chinese."); }
+  if (ev.type === "ready") { listening = true; meter.hidden = false; drawMeter(0); setStatus("Listening… speak in " + L.name + "."); }
   else if (ev.type === "rms") { drawMeter(Math.max(0, Math.min(9, Math.round((ev.rms + 2) / 1.2)))); }
-  else if (ev.type === "partial") { live.textContent = normalise(ev.text || ""); }
+  else if (ev.type === "partial") { live.textContent = L.code === "zh" ? zhNormalise(ev.text || "") : (ev.text || ""); }
   else if (ev.type === "results") { listening = false; meter.hidden = true; submit(ev.texts || []); }
   else if (ev.type === "error") {
     listening = false; meter.hidden = true; live.textContent = "";
@@ -444,7 +579,6 @@ window.onSpeech = ev => {
       7: "I didn't catch that. Press Answer and try again.",
       9: "Bea needs permission to use the microphone. Press Answer again and choose Allow.",
       2: "The microphone needs an internet connection. Check Wi-Fi and press Answer again.",
-      4: "The microphone needs an internet connection. Check Wi-Fi and press Answer again.",
       8: "The microphone is busy. Try again in a moment.",
       0: "This browser can't use the microphone. Type your answer below, or try Chrome."
     }[ev.code] || "The microphone stopped. Press Answer and try again.";
@@ -454,10 +588,6 @@ window.onSpeech = ev => {
   else if (ev.type === "end") { listening = false; meter.hidden = true; }
   setUI();
 };
-
-/* Browser speech bridge: Web Speech API for listening, speechSynthesis for the corrected-answer voice,
-   and a live microphone level meter via getUserMedia + an AnalyserNode. Emits the same events the
-   engine already understands, so the conversation logic is unchanged. */
 function makeWebSpeech() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const synth = window.speechSynthesis || null;
@@ -466,26 +596,22 @@ function makeWebSpeech() {
     try {
       synth.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "zh-TW"; u.rate = Math.max(0.6, Math.min(1, r || 0.9));
-      const vs = synth.getVoices() || [];
-      const v = vs.find(x => /zh[-_]?(TW|Hant)/i.test(x.lang)) || vs.find(x => /^zh/i.test(x.lang));
+      u.lang = L.speech; u.rate = Math.max(0.6, Math.min(1, r || 0.9));
+      const vs = synth.getVoices() || [], pre = L.code;
+      const v = L.code === "zh" ? (vs.find(x => /zh[-_]?(TW|Hant)/i.test(x.lang)) || vs.find(x => /^zh/i.test(x.lang)))
+                                : (vs.find(x => /^fr[-_]?FR/i.test(x.lang)) || vs.find(x => /^fr/i.test(x.lang)));
       if (v) u.voice = v;
       synth.speak(u);
     } catch {}
   }
   function stopSpeaking() { try { synth && synth.cancel(); } catch {} }
   if (!SR) return synth ? { startListening: null, stopListening() {}, cancelListening() {}, speak, stopSpeaking } : null;
-
   let rec = null, audioCtx = null, analyser = null, micStream = null, raf = 0, done = false;
   function levelLoop() {
     if (!analyser) return;
-    const buf = new Uint8Array(analyser.fftSize);
-    analyser.getByteTimeDomainData(buf);
-    let sum = 0;
-    for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
-    const amp = Math.sqrt(sum / buf.length);
-    const level = Math.max(0, Math.min(9, Math.round(amp * 55)));
-    window.onSpeech({ type: "rms", rms: level * 1.2 - 2 });
+    const buf = new Uint8Array(analyser.fftSize); analyser.getByteTimeDomainData(buf);
+    let sum = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+    window.onSpeech({ type: "rms", rms: Math.max(0, Math.min(9, Math.round(Math.sqrt(sum / buf.length) * 55))) * 1.2 - 2 });
     raf = requestAnimationFrame(levelLoop);
   }
   async function startMeter() {
@@ -493,8 +619,7 @@ function makeWebSpeech() {
       micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const src = audioCtx.createMediaStreamSource(micStream);
-      analyser = audioCtx.createAnalyser(); analyser.fftSize = 512;
-      src.connect(analyser); levelLoop();
+      analyser = audioCtx.createAnalyser(); analyser.fftSize = 512; src.connect(analyser); levelLoop();
     } catch {}
   }
   function stopMeter() {
@@ -507,7 +632,7 @@ function makeWebSpeech() {
     startListening(lang) {
       done = false;
       try { rec = new SR(); } catch { window.onSpeech({ type: "error", code: 0 }); return; }
-      rec.lang = lang || "zh-TW"; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+      rec.lang = lang; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
       rec.onstart = () => { window.onSpeech({ type: "ready" }); startMeter(); };
       rec.onresult = e => {
         let interim = "";
@@ -515,9 +640,7 @@ function makeWebSpeech() {
           const res = e.results[i];
           if (res.isFinal) {
             const alts = []; for (let k = 0; k < res.length; k++) alts.push(res[k].transcript);
-            done = true; stopMeter();
-            window.onSpeech({ type: "results", texts: alts });
-            return;
+            done = true; stopMeter(); window.onSpeech({ type: "results", texts: alts }); return;
           } else interim += res[0].transcript;
         }
         if (interim) window.onSpeech({ type: "partial", text: interim });
@@ -538,17 +661,14 @@ function makeWebSpeech() {
   };
 }
 NATIVE = makeWebSpeech();
-
 mic.addEventListener("click", () => {
-  if (ended) return;
+  if (ended || !L) return;
   if (listening) { NATIVE?.stopListening?.(); setStatus("Finishing…"); return; }
-  stopAudio();
-  live.textContent = "";
+  stopAudio(); live.textContent = "";
   if (!NATIVE || !NATIVE.startListening) { $("typeBox").open = true; setStatus("This browser can't use the microphone. Try Chrome, or type your answer below."); return; }
-  NATIVE.startListening("zh-TW");
+  NATIVE.startListening(L.speech);
   setStatus("Starting the microphone…");
 });
-
 function setUI() {
   mic.disabled = ended;
   mic.classList.toggle("on", listening);
@@ -556,20 +676,20 @@ function setUI() {
   $("replay").disabled = listening || !lastFiles.length;
 }
 
-/* ---------- Ending ---------- */
+/* ---------- ending ---------- */
 function endConversation() {
   if (ended) return; ended = true;
   if (listening) NATIVE?.cancelListening?.();
   stopAudio(); live.textContent = ""; meter.hidden = true;
   const s = document.createElement("section"); s.className = "summary";
-  const h = document.createElement("h2"); h.textContent = "再見！ Conversation ended";
+  const h = document.createElement("h2"); h.textContent = L.code === "zh" ? "再見！ Conversation ended" : "Au revoir ! Conversation ended";
   const p = document.createElement("p");
   p.textContent = stats.answers ? `You answered ${stats.answers} question${stats.answers === 1 ? "" : "s"}. ${stats.withMistakes ? stats.withMistakes + " had mistakes to look at again." : "No mistakes at all."}` : "You didn't answer any questions this time.";
-  if (stats.extra) p.textContent += ` You also used ${stats.extra} character${stats.extra === 1 ? "" : "s"} beyond the 100. Well done!`;
+  if (stats.extra) p.textContent += ` You also used ${stats.extra} word${stats.extra === 1 ? "" : "s"} beyond the ${L.wordsN}. Well done!`;
   s.append(h, p);
   if (stats.fixes.length) {
     const ol = document.createElement("ol");
-    for (const f of stats.fixes) { const li = document.createElement("li"); li.textContent = f.fixed; const sm = document.createElement("small"); sm.textContent = pinyinOf(f.fixed) + " · You said: " + f.said; li.append(sm); ol.append(li); }
+    for (const f of stats.fixes) { const li = document.createElement("li"); li.textContent = f.fixed; const sm = document.createElement("small"); sm.textContent = (L.pinyin ? L.pinyin(f.fixed) + " · " : "") + "You said: " + f.said; li.append(sm); ol.append(li); }
     s.append(ol);
   }
   const again = document.createElement("button"); again.className = "mic"; again.type = "button"; again.textContent = "Start a new conversation"; again.style.marginTop = "14px";
@@ -577,35 +697,59 @@ function endConversation() {
   s.append(again); log.append(s);
   $("controls").hidden = true; $("typeBox").hidden = true; setStatus(""); setUI(); scrollEnd();
 }
-
 function start() {
   log.textContent = ""; asked = new Set(); ended = false; topic = null; inTopic = 0;
   stats = { answers: 0, withMistakes: 0, fixes: [], extra: 0 };
   $("controls").hidden = false; $("typeBox").hidden = false;
   const t = pick(Object.keys(B.topics)); const f = fresh(B.topics[t].open);
   ask(pick(f.length ? f : B.topics[t].open), -1);
-  setStatus("Press Answer, speak in Chinese, and Bea will listen until you stop.");
+  setStatus("Press Answer, speak in " + L.name + ", and Bea will listen until you stop.");
   setUI();
 }
 
-/* ---------- Controls ---------- */
+/* ---------- controls ---------- */
 $("replay").addEventListener("click", () => playQueue(lastFiles));
 $("end").addEventListener("click", endConversation);
 $("typeForm").addEventListener("submit", ev => { ev.preventDefault(); const v = $("typed").value; $("typed").value = ""; submit([v]); });
 $("speed").addEventListener("change", e => { rate = Number(e.target.value) || 0.9; player.playbackRate = rate; });
 $("enToggle").addEventListener("click", e => { showEn = !showEn; e.currentTarget.setAttribute("aria-pressed", String(showEn)); document.querySelectorAll(".bot .en").forEach(el => el.hidden = !showEn); });
 $("wordsToggle").addEventListener("click", e => { const s = $("words"); s.hidden = !s.hidden; e.currentTarget.setAttribute("aria-pressed", String(!s.hidden)); });
-(function renderWords() {
-  const g = $("wgrid");
-  for (const [h, p, en] of B.vocab) { const d = document.createElement("div"); d.className = "w"; d.append(Object.assign(document.createElement("b"), { textContent: h }), Object.assign(document.createElement("i"), { textContent: p }), Object.assign(document.createElement("span"), { textContent: en })); g.append(d); }
-})();
+$("langBtn").addEventListener("click", () => { stopAudio(); if (listening) NATIVE?.cancelListening?.(); location.reload(); });
+function renderWords() {
+  const g = $("wgrid"); g.textContent = "";
+  $("wordsTitle").textContent = L.wordsTitle; $("wordsNote").textContent = L.wordsNote;
+  for (const v of B.vocab) {
+    const [h, p, en] = L.wordCard(v);
+    const d = document.createElement("div"); d.className = "w";
+    d.append(Object.assign(document.createElement("b"), { textContent: h }));
+    if (p) d.append(Object.assign(document.createElement("i"), { textContent: p }));
+    d.append(Object.assign(document.createElement("span"), { textContent: en }));
+    g.append(d);
+  }
+}
 
-/* A first tap satisfies the browser's audio and microphone rules, then the conversation begins. */
-$("gateBtn").addEventListener("click", () => {
-  $("gate").hidden = true;
-  if (NATIVE && window.speechSynthesis) { try { window.speechSynthesis.getVoices(); } catch {} }
+/* ---------- language choice: load that language's bank, then begin (the tap also unlocks audio) ---------- */
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); }); }
+document.querySelectorAll(".langs [data-lang]").forEach(btn => btn.addEventListener("click", async () => {
+  const lang = btn.dataset.lang;
+  document.querySelectorAll(".langs button").forEach(b => b.disabled = true);
+  $("loading").hidden = false;
+  // An audio element started inside the tap keeps audio unlocked while the bank downloads.
+  try { player.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="; player.play().catch(() => {}); } catch {}
+  try { await loadScript(lang === "zh" ? "bank.js" : "bank_fr.js"); }
+  catch { $("loading").textContent = "Couldn't load the questions. Check the internet connection and reload."; return; }
+  B = window.BANK;
+  L = lang === "zh" ? zhProfile() : frProfile();
+  document.body.classList.add("lang-" + L.code);
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "fr";
+  $("seal").textContent = L.seal; $("sub").textContent = L.sub;
+  $("wordsToggle").textContent = L.wordsN + " words";
+  $("typed").placeholder = L.placeholder;
+  loadSeen(); renderWords();
+  $("gate").hidden = true; $("app").hidden = false;
+  if (window.speechSynthesis) { try { window.speechSynthesis.getVoices(); } catch {} }
   start();
-});
+}));
 </script>
 </body>
 </html>
